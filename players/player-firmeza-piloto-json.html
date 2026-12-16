@@ -2,8 +2,8 @@
 <!-- PILOTO: player leve que busca a grade em JSON externo (URL_GRADE). Cole UMA vez no gadget visivel; depois a grade muda so no JSON. -->
 <div id="brascast-player" style="max-width:400px;margin:16px auto;font-family:Segoe UI,Arial,sans-serif;background:#0e1117;border:2px solid #00e5ff;border-radius:14px;box-shadow:0 0 12px #00e5ff,0 0 28px rgba(0,229,255,.55),inset 0 0 8px rgba(0,229,255,.35);padding:14px 16px;color:#e6edf3;box-sizing:border-box;">
   <div style="display:flex;align-items:center;gap:10px;">
-    <button type="button" id="r-btn" onclick="rLigar()" title="Play" style="width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:0;cursor:pointer;background:#00aaff;color:#fff;padding:0;font-size:20px;line-height:1;">▶</button>
-    <button type="button" id="r-stop" onclick="rParar()" title="Stop" style="width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:0;cursor:pointer;background:#30363d;color:#ffffff;padding:0;font-size:18px;line-height:1;">■</button>
+    <button type="button" id="r-btn" onclick="rLigar()" title="Play" style="width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:0;cursor:pointer;background:#00aaff;color:#fff;padding:0;font-size:20px;line-height:1;"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true" style="display:block;margin:0 auto;"><path d="M8 5v14l11-7z"/></svg></button>
+    <button type="button" id="r-stop" onclick="rParar()" title="Stop" style="width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:0;cursor:pointer;background:#30363d;color:#ffffff;padding:0;font-size:18px;line-height:1;"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true" style="display:block;margin:0 auto;"><path d="M6 6h12v12H6z"/></svg></button>
     <div style="flex:1;min-width:0;">
       <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">FIRMEZA DA SERRA</div>
       <div id="r-status" style="font-size:11px;opacity:.65;margin-top:2px;">Carregando programacao...</div>
@@ -297,7 +297,7 @@ function rLigar(){
   if(ligado){rParar();return;}
   if(!gradePronta){st("Carregando programacao...");carregarGrade().then(function(){if(gradePronta)st("Programacao carregada, clique no play");});return;}
   ligado=true;
-  document.getElementById("r-btn").innerText="❚❚";
+  document.getElementById("r-btn").innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true" style="display:block;margin:0 auto;"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
   if(vf)vf.play().catch(function(){});
   if("wakeLock" in navigator){try{navigator.wakeLock.request("screen").catch(function(){});}catch(e){}}
   verificar();
@@ -308,7 +308,7 @@ function rParar(){
   clearInterval(window._rv);
   pararAudio();
   if(vf)vf.pause();
-  document.getElementById("r-btn").innerText="▶";
+  document.getElementById("r-btn").innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true" style="display:block;margin:0 auto;"><path d="M8 5v14l11-7z"/></svg>';
   document.getElementById("r-barra").style.width="0%";
   barra(false);
   st("Clique no play para ouvir");
