@@ -18,7 +18,7 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v2.4';
+const VERSAO = 'v2.5';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
@@ -31,7 +31,7 @@ let volumeOk = true, desbloqueioConcluido = false;
 // aparelho pausa sempre, e se o fade nao baixar o volume de verdade, pausa.
 const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-let pausarStream=false, insercaoNoStream=false;
+let streamMutado=false, insercaoNoStream=false;
 const stream = new Audio(); stream.preload = 'auto';
 const insercao = new Audio(); insercao.preload = 'auto';
 // Disparo unico por minuto, guardado na sessao: nem recarregar a pagina
@@ -62,6 +62,49 @@ function urlBloco(b,d=new Date()){
   // Dropbox: dl=1 forca download (Content-Disposition attachment) e o iOS
   // nao toca isso inline no elemento de audio; raw=1 serve o arquivo inline.
   return url.replace(/([?&])dl=1\b/,'$1raw=1');
+}
+
+// v2.5: intervalo entre vinhetas era o carregamento de cada arquivo na hora
+// (so o primeiro da fila era pre-carregado). Agora a fila INTEIRA e baixada
+// antes para a memoria (blob) e toca um arquivo atras do outro, sem rede
+// entre eles. Se o fetch falhar (CORS), cai para a URL direta como antes,
+// com um elemento escondido aquecendo o cache HTTP.
+const cacheBlobs=new Map(), buscandoBlob=new Map(), aquecendo=new Map();
+function buscarBlob(url){
+  if(cacheBlobs.has(url)) return Promise.resolve(cacheBlobs.get(url));
+  if(buscandoBlob.has(url)) return buscandoBlob.get(url);
+  const promessa=fetch(url,{mode:'cors'})
+    .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
+    .then(b=>{
+      if(!b||b.size<1024) throw new Error('arquivo vazio');
+      const blobUrl=URL.createObjectURL(b);
+      cacheBlobs.set(url,blobUrl); return blobUrl;
+    })
+    .catch(()=>{ cacheBlobs.set(url,null); aquecerCache(url); return null; })
+    .finally(()=>buscandoBlob.delete(url));
+  buscandoBlob.set(url,promessa);
+  return promessa;
+}
+function aquecerCache(url){
+  if(aquecendo.has(url)) return;
+  const a=new Audio(); a.preload='auto'; a.src=url;
+  try{ a.load(); }catch(e){}
+  aquecendo.set(url,a);
+  setTimeout(()=>{ aquecendo.delete(url); },120000);
+}
+function preCarregarFila(blocos,alvo){
+  for(const b of blocos){
+    const url=urlBloco(b,alvo);
+    if(url&&!url.includes('COLE_AQUI')) buscarBlob(url);
+  }
+}
+async function urlParaTocar(url,esperaMs){
+  if(cacheBlobs.get(url)) return cacheBlobs.get(url);
+  const blobUrl=await Promise.race([
+    buscarBlob(url),
+    new Promise(r=>setTimeout(()=>r(null),esperaMs))
+  ]);
+  return blobUrl||url;
 }
 async function carregarGrade(){
   try{
@@ -135,14 +178,14 @@ function detectarVolume(){
   }catch(e){ return false; }
 }
 let cancelarBloco=null;
-function tocarBloco(url,el){
+function tocarBloco(url,el,aoQuaseFim){
   // Retorna true se o audio tocou de verdade. play() recusado ou erro de
   // rede NAO encerra o bloco na hora (era o "corte e voltou sem vinheta" no
   // iPhone): tenta de novo ate 3 vezes antes de desistir. Arquivo que trava
   // no carregamento (15s sem avancar) tambem entra na nova tentativa; se ja
   // estava tocando e travou, encerra como tocado para nao repetir a vinheta.
   return new Promise(ok=>{
-    let feito=false, tocou=false, tentativas=0, retryAgendado=false;
+    let feito=false, tocou=false, tentativas=0, retryAgendado=false, quaseFimChamado=false;
     let ultimoTempo=-1, ultimoAvanco=Date.now(), inicio=Date.now();
     const fim=resultado=>{ if(feito) return; feito=true;
       clearInterval(vigia); cancelarBloco=null;
@@ -161,6 +204,13 @@ function tocarBloco(url,el){
       if(el.currentTime>0.05) tocou=true;
       if(el.currentTime!==ultimoTempo){ ultimoTempo=el.currentTime; ultimoAvanco=agora; }
       const dur=el.duration;
+      // Quase no fim do ultimo bloco: a volta do stream comeca por baixo da
+      // cauda do arquivo (fade in onde ha volume; desmutar no iPhone), sem
+      // buraco entre o fim da vinheta e a musica.
+      if(aoQuaseFim&&!quaseFimChamado&&tocou&&isFinite(dur)&&dur>0&&
+         dur-el.currentTime<=(volumeOk?(grade?.fadeMs||900):250)/1000){
+        quaseFimChamado=true; try{ aoQuaseFim(); }catch(e){}
+      }
       const teto=(isFinite(dur)&&dur>0)?(dur+15)*1000:180000;
       if(agora-inicio>teto) fim(tocou);
       else if(agora-ultimoAvanco>15000){ if(tocou) fim(true); else agendarRetry(); }
@@ -176,11 +226,10 @@ function tocarBloco(url,el){
       // No recurso final o elemento e o do stream, que veio do fade out em
       // volume 0: sem restaurar aqui a insercao tocaria muda.
       try{ el.volume=(el===stream?(grade?.volume??1):1); }catch(e){}
-      const jaPreCarregado = el===insercao && el.dataset.pre===url && el.readyState>=2;
-      if(!jaPreCarregado){
-        if(el.src!==url) el.src=url;
-        try{ el.load(); }catch(e){}
-      }
+      // Blob ja esta na memoria: src + play direto, sem load() (que
+      // reiniciaria o carregamento e abriria intervalo entre os blocos).
+      if(el.src!==url) el.src=url;
+      else if(el.readyState<2&&!url.startsWith('blob:')){ try{ el.load(); }catch(e){} }
       const p=el.play();
       if(p&&p.then) p.then(()=>{ tocou=true; }).catch(agendarRetry);
     }
@@ -191,37 +240,58 @@ async function tocarFila(blocos){
   if(inserindo||!tocando) return;
   inserindo=true; inserindoDesde=Date.now();
   const fadeMs=grade.fadeMs||900;
-  let streamTrocado=false, algumaFalha=false;
+  let streamTrocado=false, algumaFalha=false, vigiaStream=null;
+  // Fila inteira baixando em paralelo desde ja: os blocos seguintes ja
+  // estarao na memoria quando o primeiro terminar.
+  preCarregarFila(blocos);
+  const voltarStream=()=>{
+    // Volta sem buraco: desmuta na hora (o stream nunca desconectou).
+    // Onde o volume e controlavel, fade in; no iPhone, retorno direto.
+    if(streamMutado){ streamMutado=false; stream.muted=false; }
+    if(volumeOk) fade(stream,grade.volume??1,fadeMs);
+  };
   try{
-    pausarStream = ehIOS || !volumeOk;
-    if(!pausarStream){
-      // Keep-alive: stream continua conectado em volume 0 durante a inserção.
-      await fade(stream,0,fadeMs);
-      // Conferência: se o volume nao baixou de verdade (iOS disfarcado ou
-      // deteccao falhou), pausa — nunca dois audios juntos.
-      if(stream.volume>0.05){ pausarStream=true; volumeOk=false; }
+    if(volumeOk&&!ehIOS){
+      // Keep-alive em volume 0, fade out CONCORRENTE com o primeiro bloco
+      // (antes esperava o fade acabar e abria um silencio antes da vinheta).
+      fade(stream,0,fadeMs);
+      setTimeout(()=>{
+        // Se o volume nao baixou de verdade, muta — nunca dois audios juntos.
+        if(inserindo&&stream.volume>0.05){ volumeOk=false; streamMutado=true; stream.muted=true; }
+      },fadeMs+150);
+    }else{
+      // iPhone: volume nao baixa, mas muted funciona. O stream segue
+      // conectado e tocando mudo durante a insercao; na volta e so
+      // desmutar, sem reconectar (era a reconexao que abria o buraco).
+      streamMutado=true; stream.muted=true;
+      if(stream.paused){ const p=stream.play(); if(p&&p.catch) p.catch(()=>{}); }
     }
-    if(pausarStream){
-      // iPhone: volume nao baixa, entao pausa o stream (um audio por vez).
-      // muted junto como cinto de seguranca: se algo religar o elemento,
-      // ele volta mudo ate o finally desmutar.
-      stream.muted=true; stream.pause();
-    }
-    for(const b of blocos){
+    // Se o sistema pausar o stream mudo durante a insercao, religa mudo
+    // para a conexao nao cair e a volta continuar instantanea.
+    vigiaStream=setInterval(()=>{
+      if(!inserindo||insercaoNoStream) return;
+      if(streamMutado){
+        if(!stream.muted) stream.muted=true;
+        if(stream.paused){ const p=stream.play(); if(p&&p.catch) p.catch(()=>{}); }
+      }
+    },500);
+    for(let i=0;i<blocos.length;i++){
       if(!tocando) break;
+      const b=blocos[i], ultimo=i===blocos.length-1;
       const url=urlBloco(b);
       if(!url||url.includes('COLE_AQUI')) continue;
-      // Antes de cada bloco, garante o stream parado (vigia ou sistema
-      // podem ter religado o elemento entre um bloco e outro).
-      if(pausarStream && !insercaoNoStream && !stream.paused){ stream.muted=true; stream.pause(); }
+      if(streamMutado&&!insercaoNoStream&&!stream.muted) stream.muted=true;
       status('Inserção: '+(b.nome||b.hora)+' · '+VERSAO);
-      let tocouBloco=await tocarBloco(url,insercao);
+      // Espera curta pelo blob; se a rede demorar, toca a URL direta sem
+      // atrasar a insercao (o streaming do arquivo comeca sozinho).
+      const urlTocar=await urlParaTocar(url,i===0?1200:400);
+      let tocouBloco=await tocarBloco(urlTocar,insercao,ultimo?voltarStream:null);
       if(!tocouBloco&&tocando){
         // Ultimo recurso (iOS): toca a insercao no PROPRIO elemento do
         // stream, que ja esta desbloqueado e tocando. O stream e
         // reconectado no finally.
-        streamTrocado=true; insercaoNoStream=true; stream.muted=false;
-        tocouBloco=await tocarBloco(url,stream);
+        streamTrocado=true; insercaoNoStream=true; streamMutado=false; stream.muted=false;
+        tocouBloco=await tocarBloco(urlTocar,stream);
         insercaoNoStream=false;
       }
       if(!tocouBloco) algumaFalha=true;
@@ -229,21 +299,29 @@ async function tocarFila(blocos){
   }catch(e){
     // Qualquer erro na fila cai no finally, que sempre devolve o stream.
   }finally{
-    inserindo=false; pausarStream=false; insercaoNoStream=false;
-    stream.muted=false;
+    if(vigiaStream) clearInterval(vigiaStream);
+    inserindo=false; insercaoNoStream=false;
     if(blocos.some(b=>b.pararApos)&&tocando){
-      tocando=false; stream.pause();
+      tocando=false; streamMutado=false; stream.muted=false; stream.pause();
       $('btn').innerHTML=playSvg; status('Encerrado');
     }else if(tocando){
-      if(streamTrocado||stream.src!==grade.stream) stream.src=grade.stream;
-      if(stream.paused){
-        // load() volta para a borda ao vivo em vez de retomar audio velho
-        // do buffer depois da pausa da insercao.
+      if(streamTrocado||stream.src!==grade.stream){
+        // So aqui ha reconexao (insercao tocou no elemento do stream).
+        streamMutado=false; stream.muted=false;
+        stream.src=grade.stream;
         try{ stream.load(); }catch(e){}
         try{ await stream.play(); }catch(e){}
+        if(volumeOk){ stream.volume=0; fade(stream,grade.volume??1,fadeMs); }
+      }else{
+        voltarStream();
+        if(stream.paused){
+          // Retoma do buffer sem load(): reconectar abriria buraco.
+          try{ await stream.play(); }catch(e){
+            try{ stream.load(); await stream.play(); }catch(e2){}
+          }
+        }
+        if(volumeOk&&stream.volume===0) stream.volume=grade.volume??1;
       }
-      await fade(stream,grade.volume??1,fadeMs);
-      if(tocando&&volumeOk&&stream.volume===0) stream.volume=grade.volume??1;
       status('Ao vivo · '+VERSAO+(algumaFalha?' · inserção falhou':''));
     }
   }
@@ -255,7 +333,7 @@ function conferir(){
   if(inserindo){
     if(Date.now()-inserindoDesde>240000){
       if(cancelarBloco) cancelarBloco();
-      inserindo=false; pausarStream=false; insercaoNoStream=false; stream.muted=false; fadeSeq++;
+      inserindo=false; streamMutado=false; insercaoNoStream=false; stream.muted=false; fadeSeq++;
       if(stream.src!==grade.stream) stream.src=grade.stream;
       if(stream.paused){ const p=stream.play(); if(p&&p.catch) p.catch(()=>{}); }
       if(volumeOk) stream.volume=grade.volume??1;
@@ -296,23 +374,24 @@ function conferir(){
       fila=grade.blocos.filter(x=>x.hora===b.hora && (!x.dias||x.dias.includes(d.getDay()))); }
   }
   if(fila&&fila.length){ marcarDisparo(chaveFila); tocarFila(fila); return; }
-  // Pré-carga só do primeiro bloco da próxima fila (antes cada bloco do mesmo
-  // minuto sobrescrevia o anterior e só o último ficava em buffer). So depois
-  // do desbloqueio, para nao trocar o src do silencio no meio do gesto.
+  // Pre-carga da fila inteira, so depois do desbloqueio do gesto.
   if(!desbloqueioConcluido) return;
-  const pre=(grade.preCargaSeg||120)*1000;
+  // Pre-carrega a fila INTEIRA da proxima insercao (todos os blocos do
+  // minuto) com folga: no minimo 10 minutos antes, mesmo se a grade
+  // pedir menos. Arquivos pequenos, baixados uma vez e guardados.
+  const pre=Math.max(grade.preCargaSeg||120,600)*1000;
   let proximo=null, menorFalta=Infinity;
   for(const b of grade.blocos){
+    if(b.dias&&!b.dias.includes(d.getDay())) continue;
     const alvo=new Date(d); const [h,m]=b.hora.split(':').map(Number);
     alvo.setHours(h,m,0,0);
     const falta=alvo-d;
     if(falta>0&&falta<=pre&&falta<menorFalta){ menorFalta=falta; proximo={b,alvo}; }
   }
   if(proximo){
-    const url=urlBloco(proximo.b,proximo.alvo);
-    if(url&&!url.includes('COLE_AQUI')&&insercao.dataset.pre!==url){
-      insercao.dataset.pre=url; insercao.src=url; insercao.load();
-    }
+    const filaProxima=grade.blocos.filter(x=>x.hora===proximo.b.hora &&
+      (!x.dias||x.dias.includes(d.getDay())));
+    preCarregarFila(filaProxima,proximo.alvo);
   }
 }
 $('btn').onclick=()=>{
@@ -321,7 +400,7 @@ $('btn').onclick=()=>{
   if(!grade){ status('Carregando grade… toque de novo'); carregarGrade(); return; }
   if(tocando){
     tocando=false; fadeSeq++; if(cancelarBloco) cancelarBloco();
-    stream.pause(); insercao.pause();
+    streamMutado=false; stream.muted=false; stream.pause(); insercao.pause();
     $('btn').innerHTML=playSvg; status('Parado'); return;
   }
   volumeOk=detectarVolume() && !ehIOS;
@@ -338,7 +417,8 @@ $('btn').onclick=()=>{
   conferir();
 };
 stream.addEventListener('play',()=>{
-  if(inserindo && pausarStream && !insercaoNoStream){ stream.muted=true; stream.pause(); }
+  // Durante a insercao o stream pode seguir tocando, mas sempre mudo.
+  if(inserindo && streamMutado && !insercaoNoStream) stream.muted=true;
 });
 carregarGrade().then(()=>{
   setInterval(conferir,1000);
