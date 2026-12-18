@@ -18,7 +18,7 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v2.5';
+const VERSAO = 'v2.6';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
@@ -77,7 +77,12 @@ function buscarBlob(url){
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
     .then(b=>{
       if(!b||b.size<1024) throw new Error('arquivo vazio');
-      const blobUrl=URL.createObjectURL(b);
+      // v2.6: o Dropbox serve o MP3 com Content-Type application/json.
+      // O blob nascia com esse tipo e o iOS recusava tocar (16:40: stream
+      // mutou, fila nao saiu); na URL direta o Safari fareja e toca, por
+      // isso a v2.2 tocava. Forca o tipo de audio no blob.
+      const tipo=/\.aac($|\?)/i.test(url)?'audio/aac':'audio/mpeg';
+      const blobUrl=URL.createObjectURL(new Blob([b],{type:tipo}));
       cacheBlobs.set(url,blobUrl); return blobUrl;
     })
     .catch(()=>{ cacheBlobs.set(url,null); aquecerCache(url); return null; })
@@ -178,7 +183,7 @@ function detectarVolume(){
   }catch(e){ return false; }
 }
 let cancelarBloco=null;
-function tocarBloco(url,el,aoQuaseFim){
+function tocarBloco(url,el,aoQuaseFim,urlReserva){
   // Retorna true se o audio tocou de verdade. play() recusado ou erro de
   // rede NAO encerra o bloco na hora (era o "corte e voltou sem vinheta" no
   // iPhone): tenta de novo ate 3 vezes antes de desistir. Arquivo que trava
@@ -213,7 +218,9 @@ function tocarBloco(url,el,aoQuaseFim){
       }
       const teto=(isFinite(dur)&&dur>0)?(dur+15)*1000:180000;
       if(agora-inicio>teto) fim(tocou);
-      else if(agora-ultimoAvanco>15000){ if(tocou) fim(true); else agendarRetry(); }
+      // Nunca avancou: desiste rapido (6s) e tenta a URL reserva, em vez de
+      // segurar o stream mudo 15s por bloco como na falha das 16:40.
+      else if(agora-ultimoAvanco>(tocou?15000:6000)){ if(tocou) fim(true); else agendarRetry(); }
     },500);
     cancelarBloco=()=>fim(false);
     el.onended=()=>fim(true);
@@ -226,12 +233,17 @@ function tocarBloco(url,el,aoQuaseFim){
       // No recurso final o elemento e o do stream, que veio do fade out em
       // volume 0: sem restaurar aqui a insercao tocaria muda.
       try{ el.volume=(el===stream?(grade?.volume??1):1); }catch(e){}
+      // 1a tentativa no blob da memoria; se o aparelho recusar o blob
+      // (iOS), as seguintes vao na URL direta, que o Safari toca.
+      const alvo=(tentativas>1&&urlReserva)?urlReserva:url;
       // Blob ja esta na memoria: src + play direto, sem load() (que
       // reiniciaria o carregamento e abriria intervalo entre os blocos).
-      if(el.src!==url) el.src=url;
-      else if(el.readyState<2&&!url.startsWith('blob:')){ try{ el.load(); }catch(e){} }
+      if(el.src!==alvo) el.src=alvo;
+      else if(el.readyState<2&&!alvo.startsWith('blob:')){ try{ el.load(); }catch(e){} }
       const p=el.play();
-      if(p&&p.then) p.then(()=>{ tocou=true; }).catch(agendarRetry);
+      // tocou so conta com avanco real do currentTime (vigia): play()
+      // resolvido sem som nao pode encerrar o bloco como se tivesse tocado.
+      if(p&&p.then) p.catch(agendarRetry);
     }
     tentar();
   });
@@ -272,7 +284,10 @@ async function tocarFila(blocos){
       if(!inserindo||insercaoNoStream) return;
       if(streamMutado){
         if(!stream.muted) stream.muted=true;
-        if(stream.paused){ const p=stream.play(); if(p&&p.catch) p.catch(()=>{}); }
+        // Nao religa o stream enquanto a insercao esta tocando: no iOS um
+        // segundo play() pode pausar o elemento da insercao. A insercao
+        // audivel tem prioridade; o stream retoma na volta.
+        if(stream.paused&&insercao.paused){ const p=stream.play(); if(p&&p.catch) p.catch(()=>{}); }
       }
     },500);
     for(let i=0;i<blocos.length;i++){
@@ -285,13 +300,13 @@ async function tocarFila(blocos){
       // Espera curta pelo blob; se a rede demorar, toca a URL direta sem
       // atrasar a insercao (o streaming do arquivo comeca sozinho).
       const urlTocar=await urlParaTocar(url,i===0?1200:400);
-      let tocouBloco=await tocarBloco(urlTocar,insercao,ultimo?voltarStream:null);
+      let tocouBloco=await tocarBloco(urlTocar,insercao,ultimo?voltarStream:null,url);
       if(!tocouBloco&&tocando){
         // Ultimo recurso (iOS): toca a insercao no PROPRIO elemento do
         // stream, que ja esta desbloqueado e tocando. O stream e
         // reconectado no finally.
         streamTrocado=true; insercaoNoStream=true; streamMutado=false; stream.muted=false;
-        tocouBloco=await tocarBloco(urlTocar,stream);
+        tocouBloco=await tocarBloco(urlTocar,stream,null,url);
         insercaoNoStream=false;
       }
       if(!tocouBloco) algumaFalha=true;
