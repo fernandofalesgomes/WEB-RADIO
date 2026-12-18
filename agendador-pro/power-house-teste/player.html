@@ -18,11 +18,20 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v2.3';
+const VERSAO = 'v2.4';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
 let volumeOk = true, desbloqueioConcluido = false;
+// v2.4: no teste das 15:20 o iPhone ainda estava com o player v2.2 em cache
+// (Fernando viu "v2.2" na tela): a grade nova entrou (buscada sem cache,
+// links raw=1, vinheta tocou), mas o fade por volume do v2.2 e ignorado no
+// iOS e o stream seguiu tocando por cima. A pausa da v2.3 nunca foi testada.
+// Agora a pausa nao depende so da deteccao de volume: iOS detectado pelo
+// aparelho pausa sempre, e se o fade nao baixar o volume de verdade, pausa.
+const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+let pausarStream=false, insercaoNoStream=false;
 const stream = new Audio(); stream.preload = 'auto';
 const insercao = new Audio(); insercao.preload = 'auto';
 // Disparo unico por minuto, guardado na sessao: nem recarregar a pagina
@@ -184,32 +193,44 @@ async function tocarFila(blocos){
   const fadeMs=grade.fadeMs||900;
   let streamTrocado=false, algumaFalha=false;
   try{
-    if(volumeOk){
+    pausarStream = ehIOS || !volumeOk;
+    if(!pausarStream){
       // Keep-alive: stream continua conectado em volume 0 durante a inserção.
       await fade(stream,0,fadeMs);
-    }else{
+      // Conferência: se o volume nao baixou de verdade (iOS disfarcado ou
+      // deteccao falhou), pausa — nunca dois audios juntos.
+      if(stream.volume>0.05){ pausarStream=true; volumeOk=false; }
+    }
+    if(pausarStream){
       // iPhone: volume nao baixa, entao pausa o stream (um audio por vez).
-      stream.pause();
+      // muted junto como cinto de seguranca: se algo religar o elemento,
+      // ele volta mudo ate o finally desmutar.
+      stream.muted=true; stream.pause();
     }
     for(const b of blocos){
       if(!tocando) break;
       const url=urlBloco(b);
       if(!url||url.includes('COLE_AQUI')) continue;
+      // Antes de cada bloco, garante o stream parado (vigia ou sistema
+      // podem ter religado o elemento entre um bloco e outro).
+      if(pausarStream && !insercaoNoStream && !stream.paused){ stream.muted=true; stream.pause(); }
       status('Inserção: '+(b.nome||b.hora)+' · '+VERSAO);
       let tocouBloco=await tocarBloco(url,insercao);
       if(!tocouBloco&&tocando){
         // Ultimo recurso (iOS): toca a insercao no PROPRIO elemento do
         // stream, que ja esta desbloqueado e tocando. O stream e
         // reconectado no finally.
-        streamTrocado=true;
+        streamTrocado=true; insercaoNoStream=true; stream.muted=false;
         tocouBloco=await tocarBloco(url,stream);
+        insercaoNoStream=false;
       }
       if(!tocouBloco) algumaFalha=true;
     }
   }catch(e){
     // Qualquer erro na fila cai no finally, que sempre devolve o stream.
   }finally{
-    inserindo=false;
+    inserindo=false; pausarStream=false; insercaoNoStream=false;
+    stream.muted=false;
     if(blocos.some(b=>b.pararApos)&&tocando){
       tocando=false; stream.pause();
       $('btn').innerHTML=playSvg; status('Encerrado');
@@ -234,7 +255,7 @@ function conferir(){
   if(inserindo){
     if(Date.now()-inserindoDesde>240000){
       if(cancelarBloco) cancelarBloco();
-      inserindo=false; fadeSeq++;
+      inserindo=false; pausarStream=false; insercaoNoStream=false; stream.muted=false; fadeSeq++;
       if(stream.src!==grade.stream) stream.src=grade.stream;
       if(stream.paused){ const p=stream.play(); if(p&&p.catch) p.catch(()=>{}); }
       if(volumeOk) stream.volume=grade.volume??1;
@@ -303,7 +324,7 @@ $('btn').onclick=()=>{
     stream.pause(); insercao.pause();
     $('btn').innerHTML=playSvg; status('Parado'); return;
   }
-  volumeOk=detectarVolume();
+  volumeOk=detectarVolume() && !ehIOS;
   desbloquearInsercao();
   stream.src=grade.stream;
   try{ stream.volume=dentroJanela(grade)?(grade.volume??1):0; }catch(e){}
@@ -316,6 +337,9 @@ $('btn').onclick=()=>{
   });
   conferir();
 };
+stream.addEventListener('play',()=>{
+  if(inserindo && pausarStream && !insercaoNoStream){ stream.muted=true; stream.pause(); }
+});
 carregarGrade().then(()=>{
   setInterval(conferir,1000);
   setInterval(carregarGrade,(grade?.recarregarGradeMin||15)*60000);
