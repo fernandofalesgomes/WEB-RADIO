@@ -18,7 +18,8 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-let grade = null, tocando = false, inserindo = false;
+const VERSAO = 'v2.2';
+let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 const stream = new Audio(); stream.preload = 'auto';
 const insercao = new Audio(); insercao.preload = 'auto';
 // Disparo unico por minuto, guardado na sessao: nem recarregar a pagina
@@ -58,7 +59,7 @@ async function carregarGrade(){
     document.documentElement.style.setProperty('--cor',grade.cor||'#00e5ff');
     $('nome').textContent=grade.radio||'';
     $('nome').hidden=!grade.mostrarNome;
-    status(tocando?'Ao vivo':'Pronto para tocar');
+    status((tocando?'Ao vivo':'Pronto para tocar')+' · '+VERSAO);
   }catch(e){
     // JSON quebrado nunca derruba o áudio: mantém a última grade boa.
     status(grade?'Grade nova falhou; mantendo a anterior':'Erro ao carregar a grade: '+e.message);
@@ -109,7 +110,7 @@ function tocarBloco(url){
 }
 async function tocarFila(blocos){
   if(inserindo||!tocando) return;
-  inserindo=true;
+  inserindo=true; inserindoDesde=Date.now();
   const fadeMs=grade.fadeMs||900;
   try{
     // Keep-alive: stream continua conectado em volume 0 durante a inserção.
@@ -137,7 +138,17 @@ async function tocarFila(blocos){
   }
 }
 function conferir(){
-  if(!grade||!tocando||inserindo) return;
+  if(!grade||!tocando) return;
+  // Vigia anti-travamento: insercao presa por mais de 4 minutos (arquivo ou
+  // fade travado) e cancelada e o stream volta; nunca bloqueia a proxima hora.
+  if(inserindo){
+    if(Date.now()-inserindoDesde>240000){
+      if(cancelarBloco) cancelarBloco();
+      inserindo=false; fadeSeq++;
+      if(stream.paused){ const p=stream.play(); if(p&&p.catch) p.catch(()=>{}); }
+      stream.volume=grade.volume??1;
+    }else return;
+  }
   const d=new Date();
   if(!dentroJanela(grade,d)){
     if(grade.janela?.foraDaJanela==='silencio' && stream.volume>0) fade(stream,0,grade.fadeMs||900);
@@ -151,11 +162,24 @@ function conferir(){
     if(p&&p.catch) p.catch(()=>{}).finally(()=>{ conferir.religando=false; });
     else conferir.religando=false;
   }
-  const hhmm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  const chave=d.toDateString()+' '+hhmm;
-  if(disparados.has(chave)) return;
-  const fila=grade.blocos.filter(b=>b.hora===hhmm && (!b.dias||b.dias.includes(d.getDay())));
-  if(fila.length){ marcarDisparo(chave); tocarFila(fila); return; }
+  // Disparo com tolerancia de 2 minutos: se o navegador atrasou/estrangulou o
+  // timer (aba em segundo plano, celular) ou o play foi dado logo depois do
+  // minuto, a insercao ainda sai atrasada em vez de se perder. A chave inclui
+  // a grade para nao bloquear outro player na mesma aba/sessao.
+  const TOLERANCIA_MS=120000;
+  let fila=null, chaveFila=null, alvoFila=0;
+  for(const b of grade.blocos){
+    if(b.dias&&!b.dias.includes(d.getDay())) continue;
+    const alvo=new Date(d); const [h,m]=b.hora.split(':').map(Number);
+    alvo.setHours(h,m,0,0);
+    const atraso=d-alvo;
+    if(atraso<0||atraso>TOLERANCIA_MS) continue;
+    const chave=GRADE_URL+'|'+d.toDateString()+' '+b.hora;
+    if(disparados.has(chave)) continue;
+    if(alvo.getTime()>alvoFila){ alvoFila=alvo.getTime(); chaveFila=chave;
+      fila=grade.blocos.filter(x=>x.hora===b.hora && (!x.dias||x.dias.includes(d.getDay()))); }
+  }
+  if(fila&&fila.length){ marcarDisparo(chaveFila); tocarFila(fila); return; }
   // Pré-carga só do primeiro bloco da próxima fila (antes cada bloco do mesmo
   // minuto sobrescrevia o anterior e só o último ficava em buffer).
   const pre=(grade.preCargaSeg||120)*1000;
@@ -184,10 +208,18 @@ $('btn').onclick=async()=>{
   try{ insercao.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; await insercao.play(); insercao.pause(); }catch(e){}
   stream.src=grade.stream; stream.volume=dentroJanela(grade)?(grade.volume??1):0;
   await stream.play();
-  tocando=true; $('btn').innerHTML=stopSvg; status('Ao vivo');
+  tocando=true; $('btn').innerHTML=stopSvg; status('Ao vivo · '+VERSAO); conferir();
 };
 carregarGrade().then(()=>{
   setInterval(conferir,1000);
   setInterval(carregarGrade,(grade?.recarregarGradeMin||15)*60000);
+  // Relogio reserva pelo proprio audio: timeupdate do stream continua
+  // disparando mesmo se o navegador estrangular timers em segundo plano.
+  let ultimoTick=0;
+  stream.addEventListener('timeupdate',()=>{
+    const agora=Date.now();
+    if(agora-ultimoTick>=900){ ultimoTick=agora; conferir(); }
+  });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) conferir(); });
 });
 </script></body></html>
