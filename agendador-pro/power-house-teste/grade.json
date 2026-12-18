@@ -2,7 +2,7 @@
   "radio": "Academia Power House",
   "nomeOriginalNoJson": "Rádio ACADEMIA",
   "stream": "https://stm4.duvox.net:7042/stream",
-  "cor": "#ffb020",
+  "cor": "#1e90ff",
   "mostrarNome": false,
   "volume": 0.8,
   "fadeMs": 900,
@@ -295,6 +295,7 @@
   "_avisos": [
     "De hora em hora 05:00-21:00: hora certa + vinheta (alternando ALEM DA ESTETICA / RADIO DA ACDEMIA) + aviso guardar barras e anilhas, em fila no mesmo horario.",
     "19:30 encerraremos as 21; 20:30 faltam 30; 20:55 faltam 5; 21:01 encerrando com pararApos=true.",
+    "CORRECAO 18/12/2026: o arquivo 30 MINUTOS PRAFINALIZAR e o aviso de faltam 30 minutos para encerrar e toca SOMENTE as 20:30; nas insercoes de hora em hora o aviso e SOMENTE o GUARDAR BARRAS E ANILHAS FAZ PARTE DO TREINO.",
     "Janela fim 21:05 para a fila das 21:00 e o encerramento das 21:01 poderem tocar.",
     "Sem dias da semana nos blocos = todos os dias; confirmar domingo.",
     "Stream DuVox porta 7042: se as insercoes do painel continuarem ativas, havera insercao duplicada ao implantar; desligar as do painel ou usar stream so de musicas.",
