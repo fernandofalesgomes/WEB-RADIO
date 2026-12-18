@@ -18,7 +18,7 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v2.8';
+const VERSAO = 'v2.9';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
@@ -152,7 +152,7 @@ function detectarVolume(){
 let cancelarBloco=null, ultimoErroInsercao='';
 function tocarBloco(url,el,aoPertoDoFim,antesDoFimSeg){
   // URL direta, play() imediato, sem await antes. Retorna true se tocou.
-  // v2.8: aoPertoDoFim dispara uma vez quando faltam antesDoFimSeg para o
+  // v2.9: aoPertoDoFim dispara uma vez quando faltam antesDoFimSeg para o
   // bloco acabar (so no ultimo bloco da fila): e o tapa-buraco da retomada,
   // o stream volta sob a cauda da vinheta em vez de depois dela.
   return new Promise(ok=>{
@@ -212,15 +212,18 @@ async function tocarFila(blocos){
   const fadeMs=grade.fadeMs||900;
   let streamTrocado=false, algumaFalha=false;
   ultimoErroInsercao='';
-  // v2.8 tapa-buraco: retomar o stream sob a cauda da ultima vinheta.
-  // Fernando ouviu um buraquinho na volta (19:00): o stream pausado leva
-  // um instante para rebufferizar/chegar a borda ao vivo. Retomando ~1s
-  // antes do fim, esse instante acontece coberto pela vinheta. Nao usa
-  // arquivo extra de tapa-buraco: seria mais rede e mais um play() na
-  // sessao de audio do iOS. No iPhone o stream volta em volume cheio sob
-  // o ultimo segundo (os dois audios tocam juntos, provado as 15:20); se
-  // o play() roubar a sessao e cortar a cauda, o stream ja esta tocando
-  // e mesmo assim nao ha buraco. Fora do iPhone, fade in sob a cauda.
+  // v2.9 tapa-buraco: retomar o stream sob a cauda da ultima vinheta.
+  // Fernando ouviu um buraquinho na volta (19:00); a v2.8 retomava ~1s
+  // antes do fim e as 20:00 o buraco ainda ficou: 1s nao basta para o
+  // stream pausado rebufferizar/chegar a borda ao vivo no iPhone. Agora
+  // retoma 2,5s antes do fim, misturando com a cauda da insercao, como
+  // Fernando autorizou ("mesmo que se misturem nao tem problema"); o
+  // fade/espaco no fim do arquivo ele faz no MP3. Nao usa arquivo extra
+  // de tapa-buraco: seria mais rede e mais um play() na sessao de audio
+  // do iOS. No iPhone o stream volta em volume cheio sob os ultimos
+  // 2,5s (os dois audios tocam juntos, provado as 15:20); se o play()
+  // roubar a sessao e cortar a cauda, o stream ja esta tocando e mesmo
+  // assim nao ha buraco. Fora do iPhone, fade in sob a cauda.
   let retomadaIniciada=false, promessaRetomada=null;
   const retomarStream=()=>{
     if(retomadaIniciada||!tocando) return;
@@ -243,7 +246,7 @@ async function tocarFila(blocos){
     const u=urlBloco(blocos[i]); return u&&!u.includes('COLE_AQUI');
   }).pop();
   const pararApos=blocos.some(b=>b.pararApos);
-  const overlapSeg=ehIOS?1.0:Math.max(0.9,fadeMs/1000);
+  const overlapSeg=2.5;
   try{
     if(volumeOk&&!ehIOS){
       fade(stream,0,fadeMs);
