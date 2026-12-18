@@ -21,7 +21,13 @@ const GRADE_URL = qs.get('grade') || 'grade.json';
 let grade = null, tocando = false, inserindo = false;
 const stream = new Audio(); stream.preload = 'auto';
 const insercao = new Audio(); insercao.preload = 'auto';
-const disparados = new Set();
+// Disparo unico por minuto, guardado na sessao: nem recarregar a pagina
+// dentro do mesmo minuto repete a insercao.
+const disparados = new Set((()=>{ try{ return JSON.parse(sessionStorage.getItem('agendadorDisparados')||'[]'); }catch(e){ return []; } })());
+function marcarDisparo(chave){
+  disparados.add(chave);
+  try{ sessionStorage.setItem('agendadorDisparados',JSON.stringify([...disparados].slice(-50))); }catch(e){}
+}
 const $ = id => document.getElementById(id);
 const playSvg = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const stopSvg = '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
@@ -58,14 +64,47 @@ async function carregarGrade(){
     status(grade?'Grade nova falhou; mantendo a anterior':'Erro ao carregar a grade: '+e.message);
   }
 }
+let fadeSeq=0;
 function fade(audio,para,ms){
-  const de=audio.volume, t0=performance.now();
+  // setInterval, nao requestAnimationFrame: no celular (tela apagada, aba em
+  // segundo plano, iframe) o rAF para e a promessa nunca resolvia, deixando o
+  // stream preso em volume 0. O timer garante o fim do fade sempre.
+  const meu=++fadeSeq, de=audio.volume, t0=Date.now();
   return new Promise(ok=>{
-    (function passo(t){
-      const p=Math.min(1,(t-t0)/ms);
-      audio.volume=de+(para-de)*p;
-      if(p<1) requestAnimationFrame(passo); else ok();
-    })(t0);
+    const iv=setInterval(()=>{
+      if(meu!==fadeSeq){ clearInterval(iv); ok(); return; }
+      const p=ms>0?Math.min(1,(Date.now()-t0)/ms):1;
+      audio.volume=Math.min(1,Math.max(0,de+(para-de)*p));
+      if(p>=1){ clearInterval(iv); audio.volume=para; ok(); }
+    },50);
+  });
+}
+let cancelarBloco=null;
+function tocarBloco(url){
+  // Um arquivo que falha ou trava nunca segura a fila: ended, error, play()
+  // recusado, 15s sem avancar (stall do Dropbox/rede) ou teto de duracao+15s
+  // encerram o bloco e a fila segue para o proximo.
+  return new Promise(ok=>{
+    let feito=false, ultimoTempo=-1, ultimoAvanco=Date.now(), inicio=Date.now();
+    const fim=()=>{ if(feito) return; feito=true;
+      clearInterval(vigia); cancelarBloco=null;
+      insercao.onended=insercao.onerror=insercao.onabort=null;
+      try{ insercao.pause(); }catch(e){}
+      ok();
+    };
+    const vigia=setInterval(()=>{
+      const agora=Date.now();
+      if(insercao.currentTime!==ultimoTempo){ ultimoTempo=insercao.currentTime; ultimoAvanco=agora; }
+      const dur=insercao.duration;
+      const teto=(isFinite(dur)&&dur>0)?(dur+15)*1000:180000;
+      if(agora-ultimoAvanco>15000||agora-inicio>teto) fim();
+    },500);
+    cancelarBloco=fim;
+    insercao.loop=false;
+    insercao.onended=fim; insercao.onerror=fim; insercao.onabort=fim;
+    insercao.src=url; insercao.volume=1;
+    const p=insercao.play();
+    if(p&&p.catch) p.catch(fim);
   });
 }
 async function tocarFila(blocos){
@@ -76,20 +115,25 @@ async function tocarFila(blocos){
     // Keep-alive: stream continua conectado em volume 0 durante a inserção.
     await fade(stream,0,fadeMs);
     for(const b of blocos){
+      if(!tocando) break;
       const url=urlBloco(b);
       if(!url||url.includes('COLE_AQUI')) continue;
-      await new Promise(ok=>{
-        insercao.src=url; insercao.volume=1;
-        insercao.onended=ok; insercao.onerror=ok;
-        insercao.play().catch(ok);
-      });
+      await tocarBloco(url);
     }
+  }catch(e){
+    // Qualquer erro na fila cai no finally, que sempre devolve o stream.
   }finally{
     inserindo=false;
-    if(blocos.some(b=>b.pararApos)){
+    if(blocos.some(b=>b.pararApos)&&tocando){
       tocando=false; stream.pause();
       $('btn').innerHTML=playSvg; status('Encerrado');
-    }else if(tocando) await fade(stream,grade.volume??1,fadeMs);
+    }else if(tocando){
+      // O sistema (Android/iPhone/TV, um audio por vez) pode ter pausado o
+      // elemento do stream enquanto a insercao tocava: religa antes do fade in.
+      if(stream.paused){ try{ await stream.play(); }catch(e){} }
+      await fade(stream,grade.volume??1,fadeMs);
+      if(tocando&&stream.volume===0) stream.volume=grade.volume??1;
+    }
   }
 }
 function conferir(){
@@ -100,29 +144,40 @@ function conferir(){
     return;
   }
   if(stream.volume===0 && !inserindo) fade(stream,grade.volume??1,grade.fadeMs||900);
+  // Vigia do stream: se o sistema pausou o elemento fora de insercao, religa.
+  if(!inserindo&&stream.paused&&!conferir.religando){
+    conferir.religando=true;
+    const p=stream.play();
+    if(p&&p.catch) p.catch(()=>{}).finally(()=>{ conferir.religando=false; });
+    else conferir.religando=false;
+  }
   const hhmm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const chave=d.toDateString()+' '+hhmm;
-  if(disparados.has(chave)||d.getSeconds()>59) return;
+  if(disparados.has(chave)) return;
   const fila=grade.blocos.filter(b=>b.hora===hhmm && (!b.dias||b.dias.includes(d.getDay())));
-  if(fila.length){ disparados.add(chave); tocarFila(fila); }
-  // Pré-carga do próximo bloco
+  if(fila.length){ marcarDisparo(chave); tocarFila(fila); return; }
+  // Pré-carga só do primeiro bloco da próxima fila (antes cada bloco do mesmo
+  // minuto sobrescrevia o anterior e só o último ficava em buffer).
   const pre=(grade.preCargaSeg||120)*1000;
+  let proximo=null, menorFalta=Infinity;
   for(const b of grade.blocos){
     const alvo=new Date(d); const [h,m]=b.hora.split(':').map(Number);
     alvo.setHours(h,m,0,0);
     const falta=alvo-d;
-    if(falta>0&&falta<=pre){
-      const url=urlBloco(b,alvo);
-      if(url&&!url.includes('COLE_AQUI')&&insercao.dataset.pre!==url){
-        insercao.dataset.pre=url; insercao.src=url; insercao.load();
-      }
+    if(falta>0&&falta<=pre&&falta<menorFalta){ menorFalta=falta; proximo={b,alvo}; }
+  }
+  if(proximo){
+    const url=urlBloco(proximo.b,proximo.alvo);
+    if(url&&!url.includes('COLE_AQUI')&&insercao.dataset.pre!==url){
+      insercao.dataset.pre=url; insercao.src=url; insercao.load();
     }
   }
 }
 $('btn').onclick=async()=>{
   if(!grade){ await carregarGrade(); if(!grade) return; }
   if(tocando){
-    tocando=false; stream.pause(); insercao.pause();
+    tocando=false; fadeSeq++; if(cancelarBloco) cancelarBloco();
+    stream.pause(); insercao.pause();
     $('btn').innerHTML=playSvg; status('Parado'); return;
   }
   // Destrava o segundo motor no primeiro clique (iPhone/TV).
