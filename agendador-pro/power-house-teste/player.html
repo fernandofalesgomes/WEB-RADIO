@@ -18,7 +18,7 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v2.7';
+const VERSAO = 'v2.8';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
@@ -150,14 +150,17 @@ function detectarVolume(){
   }catch(e){ return false; }
 }
 let cancelarBloco=null, ultimoErroInsercao='';
-function tocarBloco(url,el){
+function tocarBloco(url,el,aoPertoDoFim,antesDoFimSeg){
   // URL direta, play() imediato, sem await antes. Retorna true se tocou.
+  // v2.8: aoPertoDoFim dispara uma vez quando faltam antesDoFimSeg para o
+  // bloco acabar (so no ultimo bloco da fila): e o tapa-buraco da retomada,
+  // o stream volta sob a cauda da vinheta em vez de depois dela.
   return new Promise(ok=>{
-    let feito=false, tocou=false, tentativas=0, retryAgendado=false;
+    let feito=false, tocou=false, tentativas=0, retryAgendado=false, pertoAvisado=false;
     let ultimoTempo=-1, ultimoAvanco=Date.now(), inicio=Date.now();
     const fim=resultado=>{ if(feito) return; feito=true;
       clearInterval(vigia); cancelarBloco=null;
-      el.onended=el.onerror=el.onabort=null;
+      el.onended=el.onerror=el.onabort=el.ontimeupdate=null;
       try{ el.pause(); }catch(e){}
       ok(resultado);
     };
@@ -167,7 +170,17 @@ function tocarBloco(url,el){
       retryAgendado=true;
       setTimeout(()=>{ retryAgendado=false; ultimoAvanco=Date.now(); tentar(); },600);
     };
+    const checarPertoDoFim=()=>{
+      if(pertoAvisado||!aoPertoDoFim) return;
+      const dur=el.duration;
+      if(isFinite(dur)&&dur>0&&el.currentTime>0.05&&(dur-el.currentTime)<=antesDoFimSeg){
+        pertoAvisado=true;
+        try{ aoPertoDoFim(); }catch(e){}
+      }
+    };
+    el.ontimeupdate=checarPertoDoFim;
     const vigia=setInterval(()=>{
+      checarPertoDoFim();
       const agora=Date.now();
       if(el.currentTime>0.05) tocou=true;
       if(el.currentTime!==ultimoTempo){ ultimoTempo=el.currentTime; ultimoAvanco=agora; }
@@ -199,6 +212,38 @@ async function tocarFila(blocos){
   const fadeMs=grade.fadeMs||900;
   let streamTrocado=false, algumaFalha=false;
   ultimoErroInsercao='';
+  // v2.8 tapa-buraco: retomar o stream sob a cauda da ultima vinheta.
+  // Fernando ouviu um buraquinho na volta (19:00): o stream pausado leva
+  // um instante para rebufferizar/chegar a borda ao vivo. Retomando ~1s
+  // antes do fim, esse instante acontece coberto pela vinheta. Nao usa
+  // arquivo extra de tapa-buraco: seria mais rede e mais um play() na
+  // sessao de audio do iOS. No iPhone o stream volta em volume cheio sob
+  // o ultimo segundo (os dois audios tocam juntos, provado as 15:20); se
+  // o play() roubar a sessao e cortar a cauda, o stream ja esta tocando
+  // e mesmo assim nao ha buraco. Fora do iPhone, fade in sob a cauda.
+  let retomadaIniciada=false, promessaRetomada=null;
+  const retomarStream=()=>{
+    if(retomadaIniciada||!tocando) return;
+    retomadaIniciada=true;
+    promessaRetomada=(async()=>{
+      if(streamTrocado||stream.src!==grade.stream){
+        stream.src=grade.stream;
+        try{ stream.load(); }catch(e){}
+        try{ await stream.play(); }catch(e){}
+      }else if(stream.paused){
+        // Retoma do buffer sem load(); so reconecta se recusar.
+        try{ await stream.play(); }catch(e){
+          try{ stream.load(); await stream.play(); }catch(e2){}
+        }
+      }
+      if(volumeOk){ stream.volume=0; fade(stream,grade.volume??1,fadeMs); }
+    })();
+  };
+  const ultimoValido=blocos.map((b,i)=>i).filter(i=>{
+    const u=urlBloco(blocos[i]); return u&&!u.includes('COLE_AQUI');
+  }).pop();
+  const pararApos=blocos.some(b=>b.pararApos);
+  const overlapSeg=ehIOS?1.0:Math.max(0.9,fadeMs/1000);
   try{
     if(volumeOk&&!ehIOS){
       fade(stream,0,fadeMs);
@@ -218,7 +263,9 @@ async function tocarFila(blocos){
       const url=urlBloco(b);
       if(!url||url.includes('COLE_AQUI')) continue;
       status('Inserção: '+(b.nome||b.hora)+' · '+VERSAO);
-      let tocouBloco=await tocarBloco(url,insercao);
+      const ehUltimo=(i===ultimoValido&&!pararApos);
+      let tocouBloco=await tocarBloco(url,insercao,
+        ehUltimo?retomarStream:null,overlapSeg);
       if(!tocouBloco&&tocando){
         // Ultimo recurso: insercao no elemento do stream (ja desbloqueado).
         streamTrocado=true; insercaoNoStream=true;
@@ -234,17 +281,17 @@ async function tocarFila(blocos){
       tocando=false; stream.pause();
       $('btn').innerHTML=playSvg; status('Encerrado');
     }else if(tocando){
-      if(streamTrocado||stream.src!==grade.stream){
-        stream.src=grade.stream;
-        try{ stream.load(); }catch(e){}
-        try{ await stream.play(); }catch(e){}
-      }else if(stream.paused){
-        // Retoma do buffer sem load(); so reconecta se recusar.
+      // Se a retomada antecipada nao disparou (arquivo curto, duracao
+      // desconhecida, ultimo recurso no elemento do stream), retoma aqui
+      // como na v2.7. Se disparou mas o stream segue pausado, tenta de novo.
+      retomarStream();
+      if(promessaRetomada) await promessaRetomada;
+      if(stream.paused&&tocando){
         try{ await stream.play(); }catch(e){
           try{ stream.load(); await stream.play(); }catch(e2){}
         }
+        if(volumeOk&&stream.volume===0) fade(stream,grade.volume??1,fadeMs);
       }
-      if(volumeOk){ stream.volume=0; fade(stream,grade.volume??1,fadeMs); }
       status('Ao vivo · '+VERSAO+(algumaFalha?' · inserção falhou ('+ultimoErroInsercao+')':''));
     }
   }
