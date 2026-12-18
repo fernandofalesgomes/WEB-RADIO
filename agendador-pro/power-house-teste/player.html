@@ -18,8 +18,11 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v2.2';
+const VERSAO = 'v2.3';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
+// iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
+// sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
+let volumeOk = true, desbloqueioConcluido = false;
 const stream = new Audio(); stream.preload = 'auto';
 const insercao = new Audio(); insercao.preload = 'auto';
 // Disparo unico por minuto, guardado na sessao: nem recarregar a pagina
@@ -42,11 +45,14 @@ function dentroJanela(g,d=new Date()){
   return agora>=minutos(g.janela.inicio) && agora<minutos(g.janela.fim);
 }
 function urlBloco(b,d=new Date()){
+  let url;
   if(b.tipo==='horaCerta'){
     const hh=String(d.getHours()).padStart(2,'0');
-    return (b.padraoUrl||'').replace('{HH}',hh).replace('{H}',String(d.getHours()));
-  }
-  return b.url||'';
+    url=(b.padraoUrl||'').replace('{HH}',hh).replace('{H}',String(d.getHours()));
+  }else url=b.url||'';
+  // Dropbox: dl=1 forca download (Content-Disposition attachment) e o iOS
+  // nao toca isso inline no elemento de audio; raw=1 serve o arquivo inline.
+  return url.replace(/([?&])dl=1\b/,'$1raw=1');
 }
 async function carregarGrade(){
   try{
@@ -59,7 +65,7 @@ async function carregarGrade(){
     document.documentElement.style.setProperty('--cor',grade.cor||'#00e5ff');
     $('nome').textContent=grade.radio||'';
     $('nome').hidden=!grade.mostrarNome;
-    status((tocando?'Ao vivo':'Pronto para tocar')+' · '+VERSAO);
+    if(!inserindo) status((tocando?'Ao vivo':'Pronto para tocar')+' · '+VERSAO);
   }catch(e){
     // JSON quebrado nunca derruba o áudio: mantém a última grade boa.
     status(grade?'Grade nova falhou; mantendo a anterior':'Erro ao carregar a grade: '+e.message);
@@ -70,6 +76,7 @@ function fade(audio,para,ms){
   // setInterval, nao requestAnimationFrame: no celular (tela apagada, aba em
   // segundo plano, iframe) o rAF para e a promessa nunca resolvia, deixando o
   // stream preso em volume 0. O timer garante o fim do fade sempre.
+  if(!volumeOk){ try{ audio.volume=para; }catch(e){} return Promise.resolve(); }
   const meu=++fadeSeq, de=audio.volume, t0=Date.now();
   return new Promise(ok=>{
     const iv=setInterval(()=>{
@@ -80,46 +87,124 @@ function fade(audio,para,ms){
     },50);
   });
 }
+function silencioDataUri(){
+  // WAV de silencio de verdade (0,3s, 8kHz, 8 bits). O desbloqueio anterior
+  // usava um WAV com 0 amostras: o Safari recusava o play(), o erro era
+  // engolido e o elemento da insercao nunca era desbloqueado no iPhone.
+  const sr=8000, n=Math.floor(sr*0.3), bytes=new Uint8Array(44+n);
+  const v=new DataView(bytes.buffer);
+  const txt=(off,s)=>{ for(let i=0;i<s.length;i++) bytes[off+i]=s.charCodeAt(i); };
+  txt(0,'RIFF'); v.setUint32(4,36+n,true); txt(8,'WAVE'); txt(12,'fmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr,true); v.setUint16(32,1,true);
+  v.setUint16(34,8,true); txt(36,'data'); v.setUint32(40,n,true);
+  bytes.fill(128,44);
+  let bin=''; for(const b of bytes) bin+=String.fromCharCode(b);
+  return 'data:audio/wav;base64,'+btoa(bin);
+}
+function desbloquearInsercao(){
+  // Chamado SINCRONO dentro do clique: o iOS so libera o elemento que deu
+  // play() dentro do gesto do usuario. Nao pausa na sequencia (pausar logo
+  // apos o play gera AbortError e pode nao registrar o desbloqueio); o
+  // silencio de 0,3s termina sozinho.
+  desbloqueioConcluido=false;
+  delete insercao.dataset.pre;
+  insercao.loop=false; insercao.muted=false;
+  try{ insercao.volume=1; }catch(e){}
+  insercao.src=silencioDataUri();
+  insercao.onended=()=>{ desbloqueioConcluido=true; };
+  const p=insercao.play();
+  if(p&&p.then) p.then(()=>{ desbloqueioConcluido=true; }).catch(()=>{});
+}
+function detectarVolume(){
+  try{
+    const antes=stream.volume;
+    stream.volume=0.123;
+    const ok=Math.abs(stream.volume-0.123)<0.01;
+    stream.volume=antes;
+    return ok;
+  }catch(e){ return false; }
+}
 let cancelarBloco=null;
-function tocarBloco(url){
-  // Um arquivo que falha ou trava nunca segura a fila: ended, error, play()
-  // recusado, 15s sem avancar (stall do Dropbox/rede) ou teto de duracao+15s
-  // encerram o bloco e a fila segue para o proximo.
+function tocarBloco(url,el){
+  // Retorna true se o audio tocou de verdade. play() recusado ou erro de
+  // rede NAO encerra o bloco na hora (era o "corte e voltou sem vinheta" no
+  // iPhone): tenta de novo ate 3 vezes antes de desistir. Arquivo que trava
+  // no carregamento (15s sem avancar) tambem entra na nova tentativa; se ja
+  // estava tocando e travou, encerra como tocado para nao repetir a vinheta.
   return new Promise(ok=>{
-    let feito=false, ultimoTempo=-1, ultimoAvanco=Date.now(), inicio=Date.now();
-    const fim=()=>{ if(feito) return; feito=true;
+    let feito=false, tocou=false, tentativas=0, retryAgendado=false;
+    let ultimoTempo=-1, ultimoAvanco=Date.now(), inicio=Date.now();
+    const fim=resultado=>{ if(feito) return; feito=true;
       clearInterval(vigia); cancelarBloco=null;
-      insercao.onended=insercao.onerror=insercao.onabort=null;
-      try{ insercao.pause(); }catch(e){}
-      ok();
+      el.onended=el.onerror=el.onabort=null;
+      try{ el.pause(); }catch(e){}
+      ok(resultado);
+    };
+    const agendarRetry=()=>{
+      if(feito||retryAgendado) return;
+      if(!tocando||tentativas>=3){ fim(tocou); return; }
+      retryAgendado=true;
+      setTimeout(()=>{ retryAgendado=false; ultimoAvanco=Date.now(); tentar(); },600);
     };
     const vigia=setInterval(()=>{
       const agora=Date.now();
-      if(insercao.currentTime!==ultimoTempo){ ultimoTempo=insercao.currentTime; ultimoAvanco=agora; }
-      const dur=insercao.duration;
+      if(el.currentTime>0.05) tocou=true;
+      if(el.currentTime!==ultimoTempo){ ultimoTempo=el.currentTime; ultimoAvanco=agora; }
+      const dur=el.duration;
       const teto=(isFinite(dur)&&dur>0)?(dur+15)*1000:180000;
-      if(agora-ultimoAvanco>15000||agora-inicio>teto) fim();
+      if(agora-inicio>teto) fim(tocou);
+      else if(agora-ultimoAvanco>15000){ if(tocou) fim(true); else agendarRetry(); }
     },500);
-    cancelarBloco=fim;
-    insercao.loop=false;
-    insercao.onended=fim; insercao.onerror=fim; insercao.onabort=fim;
-    insercao.src=url; insercao.volume=1;
-    const p=insercao.play();
-    if(p&&p.catch) p.catch(fim);
+    cancelarBloco=()=>fim(false);
+    el.onended=()=>fim(true);
+    el.onerror=agendarRetry;
+    el.onabort=agendarRetry;
+    function tentar(){
+      if(feito) return;
+      tentativas++;
+      el.loop=false; el.muted=false;
+      // No recurso final o elemento e o do stream, que veio do fade out em
+      // volume 0: sem restaurar aqui a insercao tocaria muda.
+      try{ el.volume=(el===stream?(grade?.volume??1):1); }catch(e){}
+      const jaPreCarregado = el===insercao && el.dataset.pre===url && el.readyState>=2;
+      if(!jaPreCarregado){
+        if(el.src!==url) el.src=url;
+        try{ el.load(); }catch(e){}
+      }
+      const p=el.play();
+      if(p&&p.then) p.then(()=>{ tocou=true; }).catch(agendarRetry);
+    }
+    tentar();
   });
 }
 async function tocarFila(blocos){
   if(inserindo||!tocando) return;
   inserindo=true; inserindoDesde=Date.now();
   const fadeMs=grade.fadeMs||900;
+  let streamTrocado=false, algumaFalha=false;
   try{
-    // Keep-alive: stream continua conectado em volume 0 durante a inserção.
-    await fade(stream,0,fadeMs);
+    if(volumeOk){
+      // Keep-alive: stream continua conectado em volume 0 durante a inserção.
+      await fade(stream,0,fadeMs);
+    }else{
+      // iPhone: volume nao baixa, entao pausa o stream (um audio por vez).
+      stream.pause();
+    }
     for(const b of blocos){
       if(!tocando) break;
       const url=urlBloco(b);
       if(!url||url.includes('COLE_AQUI')) continue;
-      await tocarBloco(url);
+      status('Inserção: '+(b.nome||b.hora)+' · '+VERSAO);
+      let tocouBloco=await tocarBloco(url,insercao);
+      if(!tocouBloco&&tocando){
+        // Ultimo recurso (iOS): toca a insercao no PROPRIO elemento do
+        // stream, que ja esta desbloqueado e tocando. O stream e
+        // reconectado no finally.
+        streamTrocado=true;
+        tocouBloco=await tocarBloco(url,stream);
+      }
+      if(!tocouBloco) algumaFalha=true;
     }
   }catch(e){
     // Qualquer erro na fila cai no finally, que sempre devolve o stream.
@@ -129,11 +214,16 @@ async function tocarFila(blocos){
       tocando=false; stream.pause();
       $('btn').innerHTML=playSvg; status('Encerrado');
     }else if(tocando){
-      // O sistema (Android/iPhone/TV, um audio por vez) pode ter pausado o
-      // elemento do stream enquanto a insercao tocava: religa antes do fade in.
-      if(stream.paused){ try{ await stream.play(); }catch(e){} }
+      if(streamTrocado||stream.src!==grade.stream) stream.src=grade.stream;
+      if(stream.paused){
+        // load() volta para a borda ao vivo em vez de retomar audio velho
+        // do buffer depois da pausa da insercao.
+        try{ stream.load(); }catch(e){}
+        try{ await stream.play(); }catch(e){}
+      }
       await fade(stream,grade.volume??1,fadeMs);
-      if(tocando&&stream.volume===0) stream.volume=grade.volume??1;
+      if(tocando&&volumeOk&&stream.volume===0) stream.volume=grade.volume??1;
+      status('Ao vivo · '+VERSAO+(algumaFalha?' · inserção falhou':''));
     }
   }
 }
@@ -145,16 +235,21 @@ function conferir(){
     if(Date.now()-inserindoDesde>240000){
       if(cancelarBloco) cancelarBloco();
       inserindo=false; fadeSeq++;
+      if(stream.src!==grade.stream) stream.src=grade.stream;
       if(stream.paused){ const p=stream.play(); if(p&&p.catch) p.catch(()=>{}); }
-      stream.volume=grade.volume??1;
+      if(volumeOk) stream.volume=grade.volume??1;
+      status('Ao vivo · '+VERSAO);
     }else return;
   }
   const d=new Date();
   if(!dentroJanela(grade,d)){
-    if(grade.janela?.foraDaJanela==='silencio' && stream.volume>0) fade(stream,0,grade.fadeMs||900);
+    if(grade.janela?.foraDaJanela==='silencio'){
+      if(volumeOk&&stream.volume>0) fade(stream,0,grade.fadeMs||900);
+      else if(!volumeOk&&!stream.paused) stream.pause();
+    }
     return;
   }
-  if(stream.volume===0 && !inserindo) fade(stream,grade.volume??1,grade.fadeMs||900);
+  if(volumeOk&&stream.volume===0 && !inserindo) fade(stream,grade.volume??1,grade.fadeMs||900);
   // Vigia do stream: se o sistema pausou o elemento fora de insercao, religa.
   if(!inserindo&&stream.paused&&!conferir.religando){
     conferir.religando=true;
@@ -181,7 +276,9 @@ function conferir(){
   }
   if(fila&&fila.length){ marcarDisparo(chaveFila); tocarFila(fila); return; }
   // Pré-carga só do primeiro bloco da próxima fila (antes cada bloco do mesmo
-  // minuto sobrescrevia o anterior e só o último ficava em buffer).
+  // minuto sobrescrevia o anterior e só o último ficava em buffer). So depois
+  // do desbloqueio, para nao trocar o src do silencio no meio do gesto.
+  if(!desbloqueioConcluido) return;
   const pre=(grade.preCargaSeg||120)*1000;
   let proximo=null, menorFalta=Infinity;
   for(const b of grade.blocos){
@@ -197,18 +294,27 @@ function conferir(){
     }
   }
 }
-$('btn').onclick=async()=>{
-  if(!grade){ await carregarGrade(); if(!grade) return; }
+$('btn').onclick=()=>{
+  // Nada de await antes dos play(): qualquer espera antes deles perde o
+  // gesto do usuario no iOS e o elemento da insercao nasce bloqueado.
+  if(!grade){ status('Carregando grade… toque de novo'); carregarGrade(); return; }
   if(tocando){
     tocando=false; fadeSeq++; if(cancelarBloco) cancelarBloco();
     stream.pause(); insercao.pause();
     $('btn').innerHTML=playSvg; status('Parado'); return;
   }
-  // Destrava o segundo motor no primeiro clique (iPhone/TV).
-  try{ insercao.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; await insercao.play(); insercao.pause(); }catch(e){}
-  stream.src=grade.stream; stream.volume=dentroJanela(grade)?(grade.volume??1):0;
-  await stream.play();
-  tocando=true; $('btn').innerHTML=stopSvg; status('Ao vivo · '+VERSAO); conferir();
+  volumeOk=detectarVolume();
+  desbloquearInsercao();
+  stream.src=grade.stream;
+  try{ stream.volume=dentroJanela(grade)?(grade.volume??1):0; }catch(e){}
+  const p=stream.play();
+  tocando=true; $('btn').innerHTML=stopSvg; status('Ao vivo · '+VERSAO);
+  if(p&&p.catch) p.catch(e=>{
+    if(!dentroJanela(grade)) return; // pausa intencional fora da janela (iOS)
+    tocando=false; $('btn').innerHTML=playSvg;
+    status('Não foi possível tocar: '+e.message);
+  });
+  conferir();
 };
 carregarGrade().then(()=>{
   setInterval(conferir,1000);
