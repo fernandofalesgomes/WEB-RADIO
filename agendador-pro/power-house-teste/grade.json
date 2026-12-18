@@ -1,0 +1,132 @@
+{
+  "radio": "Academia Power House",
+  "nomeOriginalNoJson": "Rádio ACADEMIA",
+  "stream": "https://stm4.duvox.net:7042/stream",
+  "cor": "#ffb020",
+  "mostrarNome": false,
+  "volume": 0.8,
+  "fadeMs": 900,
+  "preCargaSeg": 120,
+  "recarregarGradeMin": 15,
+  "janela": {
+    "inicio": "05:00",
+    "fim": "21:05",
+    "foraDaJanela": "silencio"
+  },
+  "blocos": [
+    {
+      "nome": "05 HORAS",
+      "hora": "05:00",
+      "url": "https://www.dropbox.com/scl/fi/cljpl6a9xycrqdpbfiu4m/05-HORA-CERTA.mp3?rlkey=6wo8pjywjxgmh0ay4v6cusl5q&st=3vupmfwv&dl=1"
+    },
+    {
+      "nome": "06 HORAS",
+      "hora": "06:00",
+      "url": "https://www.dropbox.com/scl/fi/lpo6bt6ik8lvf3dbsoam8/06-HORA-CERTA.mp3?rlkey=ifwawpvgasiom6ecjc1p79we6&st=cm5valle&dl=1"
+    },
+    {
+      "nome": "07 HORAS",
+      "hora": "07:00",
+      "url": "https://www.dropbox.com/scl/fi/aqy7evjbs85xg30o6760j/07-HORA-CERTA.mp3?rlkey=vn5k7f3onu5qgs6dzueqej7ue&st=o04qmxt6&dl=1"
+    },
+    {
+      "nome": "08 HORAS",
+      "hora": "08:00",
+      "url": "https://www.dropbox.com/scl/fi/8qot87pk6371hxx8w008l/08-HORA-CERTA.mp3?rlkey=je9lfnsxhuvx97pxsdhmjdwdp&st=zptw9nxr&dl=1"
+    },
+    {
+      "nome": "09 HORAS",
+      "hora": "09:00",
+      "url": "https://www.dropbox.com/scl/fi/ns52zxmc5e2iofqebfkiq/09-HORA-CERTA.mp3?rlkey=9hpmvfsspborh9c2f8k09ep9s&st=nym9qdln&dl=1"
+    },
+    {
+      "nome": "10 HORAS",
+      "hora": "10:00",
+      "url": "https://www.dropbox.com/scl/fi/i1xwvke10rct713bcazrx/10-HORA-CERTA.mp3?rlkey=51pjt5bbgmbp6xyugi7zvda8v&st=p5cjebua&dl=1"
+    },
+    {
+      "nome": "11 HORAS",
+      "hora": "11:00",
+      "url": "https://www.dropbox.com/scl/fi/b4oo3cy9y2eujlkmwimvb/11-HORA-CERTA.mp3?rlkey=5wihfqguq895fqw9yzbgrggx2&st=upcx44n5&dl=1"
+    },
+    {
+      "nome": "1200",
+      "hora": "12:00",
+      "url": "https://www.dropbox.com/scl/fi/psjmefbo8njrkj0x64gaq/12-HORA-CERTA.mp3?rlkey=k1hc98i0nrkvhmik7r85rprmu&st=acltu5lh&dl=1"
+    },
+    {
+      "nome": "13 HORAS",
+      "hora": "13:00",
+      "url": "https://www.dropbox.com/scl/fi/xd01cd7ze5c86g83nr993/13-HORA-CERTA.mp3?rlkey=y4q359rja4dkhm31rwi7v405a&st=3rnvxcgh&dl=1"
+    },
+    {
+      "nome": "14 HORAS",
+      "hora": "14:00",
+      "url": "https://www.dropbox.com/scl/fi/wyvtcdg85ihl4s6jnw7m5/14-HORA-CERTA.mp3?rlkey=egugs4tu75fd20jkdc4od81ls&st=kzj5533g&dl=1"
+    },
+    {
+      "nome": "15 HORAS",
+      "hora": "15:00",
+      "url": "https://www.dropbox.com/scl/fi/kv43vdrkovxwewn72kwtg/15-HORA-CERTA.mp3?rlkey=68u4scfeqpjtnrwr6h962gveu&st=q07pmgi3&dl=1"
+    },
+    {
+      "nome": "16 HORAS",
+      "hora": "16:00",
+      "url": "https://www.dropbox.com/scl/fi/99rqlft6ryhoz6w0pdx0b/16-HORA-CERTA.mp3?rlkey=0zg24wqzo2jhlt5eqrbn1rwvj&st=qjaqc37n&dl=1"
+    },
+    {
+      "nome": "17 HORAS",
+      "hora": "17:00",
+      "url": "https://www.dropbox.com/scl/fi/4q93p63cqkn9uq0s0n9mt/17-HORA-CERTA.mp3?rlkey=q44fnzhopny1y1avo915gziqh&st=cwe8sab9&dl=1"
+    },
+    {
+      "nome": "18 HORAS",
+      "hora": "18:00",
+      "url": "https://www.dropbox.com/scl/fi/9h2lle7xg7dfzkpgkzjq0/18-HORA-CERTA.mp3?rlkey=ni9duuyh1feqkwlr4ik5iba0b&st=eurad2jb&dl=1"
+    },
+    {
+      "nome": "19 HORAS",
+      "hora": "19:00",
+      "url": "https://www.dropbox.com/scl/fi/nnpoyuop2l2231vh7o4ah/19-HORA-CERTA.mp3?rlkey=3d0a866fm6ayq1ifx6h4cnak9&st=pwq3xus1&dl=1"
+    },
+    {
+      "nome": "19:30 - AS 21 HORAS ENCERRAREMOS",
+      "hora": "19:30",
+      "url": "https://www.dropbox.com/scl/fi/x3rv29qtdbe7nk2ue2itj/ENCERRAREMOS-AS-21-HORAS.mp3?rlkey=a56wmyq4yo6pqto6s8qnx8gfe&st=pzaodtnt&dl=1"
+    },
+    {
+      "nome": "20 HORAS",
+      "hora": "20:00",
+      "url": "https://www.dropbox.com/scl/fi/n4lt47olmwu5dkol5fkmr/20-HORA-CERTA.mp3?rlkey=pfr23f7iaokqw3bj7fjx11bpf&st=7po2n1cb&dl=1"
+    },
+    {
+      "nome": "20:30 - VC TEM 30 MINUTOS",
+      "hora": "20:30",
+      "url": "https://www.dropbox.com/scl/fi/ma8ft06rt04psu275vmbm/30-MINUTOS-PRAFINALIZAR.mp3?rlkey=mupa7oe3mmeuum3gv241cehvx&st=w84ht0bx&dl=1"
+    },
+    {
+      "nome": "20:55 EM 5 MINUTOS ENCERRA",
+      "hora": "20:55",
+      "url": "https://www.dropbox.com/scl/fi/i7yjlgx91t8vzf49exhkn/DENTRO-DE-5-MINUTOS-ESTAREMOS-ENCERRANDO.mp3?rlkey=ccelt0jbydmdge6xlycqb56zo&st=dwjlr5qc&dl=1"
+    },
+    {
+      "nome": "21 HORAS",
+      "hora": "21:00",
+      "url": "https://www.dropbox.com/scl/fi/tl050qe4vkoxw8kjys9cv/21-HORA-CERTA.mp3?rlkey=aay40od3x5lus477w0zy2hh8d&st=lbwsnbem&dl=1"
+    },
+    {
+      "nome": "21:01 - ENCERRANDO",
+      "hora": "21:01",
+      "url": "https://www.dropbox.com/scl/fi/8cy2ew12z4mpd5h3skska/00-ENCERRANDO-AS-ATIVIDADES.mp3?rlkey=tysli53m54q0mvqephguth2a1&st=zec99csx&dl=1",
+      "pararApos": true
+    }
+  ],
+  "_origem": "Adaptado de AGENDADOR_PRO-radio-academia-2026-12-18_12-19.json em 18/12/2026. NAO publicado; teste local primeiro.",
+  "_avisos": [
+    "Links Dropbox conferidos em 18/12/2026: todos retornam pagina File Deleted; precisam ser reenviados/gerar links novos antes do teste ouvindo as insercoes.",
+    "Janela fim 21:05 (nao 21:00) para a hora certa das 21:00 e o encerramento das 21:01 poderem tocar; bloco 21:01 tem pararApos=true.",
+    "Sem dias da semana nos blocos = todos os dias, como no JSON original e nos agendamentos do painel; confirmar domingo.",
+    "Stream e o da Power House no DuVox (porta 7042): se os agendamentos de insercao do painel continuarem ativos, havera insercao duplicada; no teste local ouvir so o player, e ao implantar desligar as insercoes do painel ou usar stream so de musicas.",
+    "Nao ha vinheta da academia nem aviso guardar anilhas neste JSON: so hora certa de hora em hora e avisos de encerramento, como Fernando enviou."
+  ]
+}

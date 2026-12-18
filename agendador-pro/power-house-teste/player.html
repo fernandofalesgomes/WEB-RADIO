@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendador Pro — teste local</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;font-family:system-ui,sans-serif;color:#fff}
+.card{width:min(92vw,420px);padding:28px;border:2px solid var(--cor,#00e5ff);border-radius:20px;box-shadow:0 0 24px var(--cor,#00e5ff);text-align:center;background:#1b1b1b}
+button{width:96px;height:96px;border-radius:50%;border:0;background:var(--cor,#00e5ff);cursor:pointer}
+button svg{width:44px;height:44px;fill:#111}
+#status{opacity:.85;font-size:14px;min-height:20px}
+</style></head><body>
+<main class="card">
+  <h1 id="nome" hidden></h1>
+  <button id="btn" aria-label="Tocar ou parar"></button>
+  <p id="status">Carregando grade…</p>
+</main>
+<script>
+'use strict';
+const qs = new URLSearchParams(location.search);
+const GRADE_URL = qs.get('grade') || 'grade.json';
+let grade = null, tocando = false, inserindo = false;
+const stream = new Audio(); stream.preload = 'auto';
+const insercao = new Audio(); insercao.preload = 'auto';
+const disparados = new Set();
+const $ = id => document.getElementById(id);
+const playSvg = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const stopSvg = '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
+$('btn').innerHTML = playSvg;
+
+function status(t){ $('status').textContent = t; }
+function minutos(hhmm){ const [h,m]=hhmm.split(':').map(Number); return h*60+m; }
+function dentroJanela(g,d=new Date()){
+  if(!g.janela) return true;
+  const agora=d.getHours()*60+d.getMinutes();
+  return agora>=minutos(g.janela.inicio) && agora<minutos(g.janela.fim);
+}
+function urlBloco(b,d=new Date()){
+  if(b.tipo==='horaCerta'){
+    const hh=String(d.getHours()).padStart(2,'0');
+    return (b.padraoUrl||'').replace('{HH}',hh).replace('{H}',String(d.getHours()));
+  }
+  return b.url||'';
+}
+async function carregarGrade(){
+  try{
+    const sep=GRADE_URL.includes('?')?'&':'?';
+    const r=await fetch(GRADE_URL+sep+'t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const nova=await r.json();
+    if(!nova.stream || !Array.isArray(nova.blocos)) throw new Error('grade inválida');
+    grade=nova;
+    document.documentElement.style.setProperty('--cor',grade.cor||'#00e5ff');
+    $('nome').textContent=grade.radio||'';
+    $('nome').hidden=!grade.mostrarNome;
+    status(tocando?'Ao vivo':'Pronto para tocar');
+  }catch(e){
+    // JSON quebrado nunca derruba o áudio: mantém a última grade boa.
+    status(grade?'Grade nova falhou; mantendo a anterior':'Erro ao carregar a grade: '+e.message);
+  }
+}
+function fade(audio,para,ms){
+  const de=audio.volume, t0=performance.now();
+  return new Promise(ok=>{
+    (function passo(t){
+      const p=Math.min(1,(t-t0)/ms);
+      audio.volume=de+(para-de)*p;
+      if(p<1) requestAnimationFrame(passo); else ok();
+    })(t0);
+  });
+}
+async function tocarFila(blocos){
+  if(inserindo||!tocando) return;
+  inserindo=true;
+  const fadeMs=grade.fadeMs||900;
+  try{
+    // Keep-alive: stream continua conectado em volume 0 durante a inserção.
+    await fade(stream,0,fadeMs);
+    for(const b of blocos){
+      const url=urlBloco(b);
+      if(!url||url.includes('COLE_AQUI')) continue;
+      await new Promise(ok=>{
+        insercao.src=url; insercao.volume=1;
+        insercao.onended=ok; insercao.onerror=ok;
+        insercao.play().catch(ok);
+      });
+    }
+  }finally{
+    inserindo=false;
+    if(blocos.some(b=>b.pararApos)){
+      tocando=false; stream.pause();
+      $('btn').innerHTML=playSvg; status('Encerrado');
+    }else if(tocando) await fade(stream,grade.volume??1,fadeMs);
+  }
+}
+function conferir(){
+  if(!grade||!tocando||inserindo) return;
+  const d=new Date();
+  if(!dentroJanela(grade,d)){
+    if(grade.janela?.foraDaJanela==='silencio' && stream.volume>0) fade(stream,0,grade.fadeMs||900);
+    return;
+  }
+  if(stream.volume===0 && !inserindo) fade(stream,grade.volume??1,grade.fadeMs||900);
+  const hhmm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const chave=d.toDateString()+' '+hhmm;
+  if(disparados.has(chave)||d.getSeconds()>59) return;
+  const fila=grade.blocos.filter(b=>b.hora===hhmm && (!b.dias||b.dias.includes(d.getDay())));
+  if(fila.length){ disparados.add(chave); tocarFila(fila); }
+  // Pré-carga do próximo bloco
+  const pre=(grade.preCargaSeg||120)*1000;
+  for(const b of grade.blocos){
+    const alvo=new Date(d); const [h,m]=b.hora.split(':').map(Number);
+    alvo.setHours(h,m,0,0);
+    const falta=alvo-d;
+    if(falta>0&&falta<=pre){
+      const url=urlBloco(b,alvo);
+      if(url&&!url.includes('COLE_AQUI')&&insercao.dataset.pre!==url){
+        insercao.dataset.pre=url; insercao.src=url; insercao.load();
+      }
+    }
+  }
+}
+$('btn').onclick=async()=>{
+  if(!grade){ await carregarGrade(); if(!grade) return; }
+  if(tocando){
+    tocando=false; stream.pause(); insercao.pause();
+    $('btn').innerHTML=playSvg; status('Parado'); return;
+  }
+  // Destrava o segundo motor no primeiro clique (iPhone/TV).
+  try{ insercao.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; await insercao.play(); insercao.pause(); }catch(e){}
+  stream.src=grade.stream; stream.volume=dentroJanela(grade)?(grade.volume??1):0;
+  await stream.play();
+  tocando=true; $('btn').innerHTML=stopSvg; status('Ao vivo');
+};
+carregarGrade().then(()=>{
+  setInterval(conferir,1000);
+  setInterval(carregarGrade,(grade?.recarregarGradeMin||15)*60000);
+});
+</script></body></html>
