@@ -15,118 +15,289 @@
   },
   "blocos": [
     {
-      "nome": "05 HORAS",
+      "nome": "05 HORAS - HORA CERTA",
       "hora": "05:00",
-      "url": "https://www.dropbox.com/scl/fi/cljpl6a9xycrqdpbfiu4m/05-HORA-CERTA.mp3?rlkey=6wo8pjywjxgmh0ay4v6cusl5q&st=3vupmfwv&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/din0qcqmylbpbx3ut1o2a/05-HORA-CERTA.mp3?rlkey=gghwlad0yv3uffol90jhxxl81&st=2lc2r4vm&dl=1"
     },
     {
-      "nome": "06 HORAS",
+      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+      "hora": "05:00",
+      "url": "https://www.dropbox.com/scl/fi/sm4fah05mfntnffyc4gxf/ACADEMIA-POWER-HOUSE-ALEM-DA-ESTETICA-A-SAUDE.mp3?rlkey=dctb78li0ym0623yt96kfy6r0&st=szs2k0v8&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "05:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "06 HORAS - HORA CERTA",
       "hora": "06:00",
-      "url": "https://www.dropbox.com/scl/fi/lpo6bt6ik8lvf3dbsoam8/06-HORA-CERTA.mp3?rlkey=ifwawpvgasiom6ecjc1p79we6&st=cm5valle&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/a9jpcdeoxd7rvrdp587yl/06-HORA-CERTA.mp3?rlkey=l54hnyi1dwc8ws63qx200wy1u&st=o9fyuuu7&dl=1"
     },
     {
-      "nome": "07 HORAS",
+      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+      "hora": "06:00",
+      "url": "https://www.dropbox.com/scl/fi/ex9pp07u0r6ccr8vps7rz/RADIO-DA-ACDEMIA-POWER-HOUSE.mp3?rlkey=o31ena2fhkt3ts74nvv9gddt4&st=ehec7ew7&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "06:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "07 HORAS - HORA CERTA",
       "hora": "07:00",
-      "url": "https://www.dropbox.com/scl/fi/aqy7evjbs85xg30o6760j/07-HORA-CERTA.mp3?rlkey=vn5k7f3onu5qgs6dzueqej7ue&st=o04qmxt6&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/f83j2g8dj8k7zwsbrjqpw/07-HORA-CERTA.mp3?rlkey=si493mqyduf8p8v2vz78zhsb1&st=qm03otz2&dl=1"
     },
     {
-      "nome": "08 HORAS",
+      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+      "hora": "07:00",
+      "url": "https://www.dropbox.com/scl/fi/sm4fah05mfntnffyc4gxf/ACADEMIA-POWER-HOUSE-ALEM-DA-ESTETICA-A-SAUDE.mp3?rlkey=dctb78li0ym0623yt96kfy6r0&st=szs2k0v8&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "07:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "08 HORAS - HORA CERTA",
       "hora": "08:00",
-      "url": "https://www.dropbox.com/scl/fi/8qot87pk6371hxx8w008l/08-HORA-CERTA.mp3?rlkey=je9lfnsxhuvx97pxsdhmjdwdp&st=zptw9nxr&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/j32193wbgm6f7u2xkv667/08-HORA-CERTA.mp3?rlkey=b2zerbxl8u8iba4u2dwuaftsw&st=ulxqsbfb&dl=1"
     },
     {
-      "nome": "09 HORAS",
+      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+      "hora": "08:00",
+      "url": "https://www.dropbox.com/scl/fi/ex9pp07u0r6ccr8vps7rz/RADIO-DA-ACDEMIA-POWER-HOUSE.mp3?rlkey=o31ena2fhkt3ts74nvv9gddt4&st=ehec7ew7&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "08:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "09 HORAS - HORA CERTA",
       "hora": "09:00",
-      "url": "https://www.dropbox.com/scl/fi/ns52zxmc5e2iofqebfkiq/09-HORA-CERTA.mp3?rlkey=9hpmvfsspborh9c2f8k09ep9s&st=nym9qdln&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/ou3vci6qbsfcdhs7tn3yu/09-HORA-CERTA.mp3?rlkey=e0poeb4z22cm191myyxei1e2k&st=sexqhmis&dl=1"
     },
     {
-      "nome": "10 HORAS",
+      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+      "hora": "09:00",
+      "url": "https://www.dropbox.com/scl/fi/sm4fah05mfntnffyc4gxf/ACADEMIA-POWER-HOUSE-ALEM-DA-ESTETICA-A-SAUDE.mp3?rlkey=dctb78li0ym0623yt96kfy6r0&st=szs2k0v8&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "09:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "10 HORAS - HORA CERTA",
       "hora": "10:00",
-      "url": "https://www.dropbox.com/scl/fi/i1xwvke10rct713bcazrx/10-HORA-CERTA.mp3?rlkey=51pjt5bbgmbp6xyugi7zvda8v&st=p5cjebua&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/0cyp4aeay5zmp6gsz65x3/10-HORA-CERTA.mp3?rlkey=x715j2tyfhz42y2g0mcnguxmm&st=mkka68y1&dl=1"
     },
     {
-      "nome": "11 HORAS",
+      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+      "hora": "10:00",
+      "url": "https://www.dropbox.com/scl/fi/ex9pp07u0r6ccr8vps7rz/RADIO-DA-ACDEMIA-POWER-HOUSE.mp3?rlkey=o31ena2fhkt3ts74nvv9gddt4&st=ehec7ew7&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "10:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "11 HORAS - HORA CERTA",
       "hora": "11:00",
-      "url": "https://www.dropbox.com/scl/fi/b4oo3cy9y2eujlkmwimvb/11-HORA-CERTA.mp3?rlkey=5wihfqguq895fqw9yzbgrggx2&st=upcx44n5&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/14l2y7kh0wzoegkwpx07a/11-HORA-CERTA.mp3?rlkey=5ujpcmqpp47gt43m56fo1qsdp&st=xcikq8yr&dl=1"
     },
     {
-      "nome": "1200",
+      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+      "hora": "11:00",
+      "url": "https://www.dropbox.com/scl/fi/sm4fah05mfntnffyc4gxf/ACADEMIA-POWER-HOUSE-ALEM-DA-ESTETICA-A-SAUDE.mp3?rlkey=dctb78li0ym0623yt96kfy6r0&st=szs2k0v8&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "11:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "12 HORAS - HORA CERTA",
       "hora": "12:00",
-      "url": "https://www.dropbox.com/scl/fi/psjmefbo8njrkj0x64gaq/12-HORA-CERTA.mp3?rlkey=k1hc98i0nrkvhmik7r85rprmu&st=acltu5lh&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/mspz7gilwtebrq4apm5w0/12-HORA-CERTA.mp3?rlkey=dn0h3jfgrin3w9xi7ni3uv2gb&st=92e77yrq&dl=1"
     },
     {
-      "nome": "13 HORAS",
+      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+      "hora": "12:00",
+      "url": "https://www.dropbox.com/scl/fi/ex9pp07u0r6ccr8vps7rz/RADIO-DA-ACDEMIA-POWER-HOUSE.mp3?rlkey=o31ena2fhkt3ts74nvv9gddt4&st=ehec7ew7&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "12:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "13 HORAS - HORA CERTA",
       "hora": "13:00",
-      "url": "https://www.dropbox.com/scl/fi/xd01cd7ze5c86g83nr993/13-HORA-CERTA.mp3?rlkey=y4q359rja4dkhm31rwi7v405a&st=3rnvxcgh&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/4qgobcuu80u2bgwvviz6w/13-HORA-CERTA.mp3?rlkey=0yfnkh7ptusjy5y2n5nsp6x0v&st=0yiu2ibh&dl=1"
     },
     {
-      "nome": "14 HORAS",
+      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+      "hora": "13:00",
+      "url": "https://www.dropbox.com/scl/fi/sm4fah05mfntnffyc4gxf/ACADEMIA-POWER-HOUSE-ALEM-DA-ESTETICA-A-SAUDE.mp3?rlkey=dctb78li0ym0623yt96kfy6r0&st=szs2k0v8&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "13:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "14 HORAS - HORA CERTA",
       "hora": "14:00",
-      "url": "https://www.dropbox.com/scl/fi/wyvtcdg85ihl4s6jnw7m5/14-HORA-CERTA.mp3?rlkey=egugs4tu75fd20jkdc4od81ls&st=kzj5533g&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/bj4ekno8yb3famk2vllco/14-HORA-CERTA.mp3?rlkey=19fnj07fbctjwcrgr62ercyr3&st=4015ozt7&dl=1"
     },
     {
-      "nome": "15 HORAS",
+      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+      "hora": "14:00",
+      "url": "https://www.dropbox.com/scl/fi/ex9pp07u0r6ccr8vps7rz/RADIO-DA-ACDEMIA-POWER-HOUSE.mp3?rlkey=o31ena2fhkt3ts74nvv9gddt4&st=ehec7ew7&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "14:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "15 HORAS - HORA CERTA",
       "hora": "15:00",
-      "url": "https://www.dropbox.com/scl/fi/kv43vdrkovxwewn72kwtg/15-HORA-CERTA.mp3?rlkey=68u4scfeqpjtnrwr6h962gveu&st=q07pmgi3&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/jo9b6ck5avb8vw9c409qi/15-HORA-CERTA.mp3?rlkey=1bogcr6buaqqcrrlqzg8ri2y1&st=is5g1lzc&dl=1"
     },
     {
-      "nome": "16 HORAS",
+      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+      "hora": "15:00",
+      "url": "https://www.dropbox.com/scl/fi/sm4fah05mfntnffyc4gxf/ACADEMIA-POWER-HOUSE-ALEM-DA-ESTETICA-A-SAUDE.mp3?rlkey=dctb78li0ym0623yt96kfy6r0&st=szs2k0v8&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "15:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "16 HORAS - HORA CERTA",
       "hora": "16:00",
-      "url": "https://www.dropbox.com/scl/fi/99rqlft6ryhoz6w0pdx0b/16-HORA-CERTA.mp3?rlkey=0zg24wqzo2jhlt5eqrbn1rwvj&st=qjaqc37n&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/90afgxphd40s42cw0ik7/16-HORA-CERTA.mp3?rlkey=wscv84ar1w2xle5bvv7lj4szn&st=l7ywytz2&dl=1"
     },
     {
-      "nome": "17 HORAS",
+      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+      "hora": "16:00",
+      "url": "https://www.dropbox.com/scl/fi/ex9pp07u0r6ccr8vps7rz/RADIO-DA-ACDEMIA-POWER-HOUSE.mp3?rlkey=o31ena2fhkt3ts74nvv9gddt4&st=ehec7ew7&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "16:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "17 HORAS - HORA CERTA",
       "hora": "17:00",
-      "url": "https://www.dropbox.com/scl/fi/4q93p63cqkn9uq0s0n9mt/17-HORA-CERTA.mp3?rlkey=q44fnzhopny1y1avo915gziqh&st=cwe8sab9&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/ryffumxho4s7l6ggjmky6/17-HORA-CERTA.mp3?rlkey=4d0q1c6okgg3blp5987y3ns97&st=5plmdnsu&dl=1"
     },
     {
-      "nome": "18 HORAS",
+      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+      "hora": "17:00",
+      "url": "https://www.dropbox.com/scl/fi/sm4fah05mfntnffyc4gxf/ACADEMIA-POWER-HOUSE-ALEM-DA-ESTETICA-A-SAUDE.mp3?rlkey=dctb78li0ym0623yt96kfy6r0&st=szs2k0v8&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "17:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "18 HORAS - HORA CERTA",
       "hora": "18:00",
-      "url": "https://www.dropbox.com/scl/fi/9h2lle7xg7dfzkpgkzjq0/18-HORA-CERTA.mp3?rlkey=ni9duuyh1feqkwlr4ik5iba0b&st=eurad2jb&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/wgm5bx8z1spa6lv1bc7d5/18-HORA-CERTA.mp3?rlkey=vu75p7m38io4w5ip933cob6x5&st=dvrzbidj&dl=1"
     },
     {
-      "nome": "19 HORAS",
+      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+      "hora": "18:00",
+      "url": "https://www.dropbox.com/scl/fi/ex9pp07u0r6ccr8vps7rz/RADIO-DA-ACDEMIA-POWER-HOUSE.mp3?rlkey=o31ena2fhkt3ts74nvv9gddt4&st=ehec7ew7&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "18:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
+    },
+    {
+      "nome": "19 HORAS - HORA CERTA",
       "hora": "19:00",
-      "url": "https://www.dropbox.com/scl/fi/nnpoyuop2l2231vh7o4ah/19-HORA-CERTA.mp3?rlkey=3d0a866fm6ayq1ifx6h4cnak9&st=pwq3xus1&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/q0ijnik0oialbhelu1soh/19-HORA-CERTA.mp3?rlkey=o09bw6nw7x5cakdj92qwsvyqt&st=r18flz6x&dl=1"
+    },
+    {
+      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+      "hora": "19:00",
+      "url": "https://www.dropbox.com/scl/fi/sm4fah05mfntnffyc4gxf/ACADEMIA-POWER-HOUSE-ALEM-DA-ESTETICA-A-SAUDE.mp3?rlkey=dctb78li0ym0623yt96kfy6r0&st=szs2k0v8&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "19:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
     },
     {
       "nome": "19:30 - AS 21 HORAS ENCERRAREMOS",
       "hora": "19:30",
-      "url": "https://www.dropbox.com/scl/fi/x3rv29qtdbe7nk2ue2itj/ENCERRAREMOS-AS-21-HORAS.mp3?rlkey=a56wmyq4yo6pqto6s8qnx8gfe&st=pzaodtnt&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/7l9umr4hno008o07yzf80/ENCERRAREMOS-AS-21-HORAS.mp3?rlkey=426cu6pdck8lz6xph9vwwf06s&st=2qz3lkfj&dl=1"
     },
     {
-      "nome": "20 HORAS",
+      "nome": "20 HORAS - HORA CERTA",
       "hora": "20:00",
-      "url": "https://www.dropbox.com/scl/fi/n4lt47olmwu5dkol5fkmr/20-HORA-CERTA.mp3?rlkey=pfr23f7iaokqw3bj7fjx11bpf&st=7po2n1cb&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/d1utw20li9l7kt4devl4e/20-HORA-CERTA.mp3?rlkey=ovjud2ov4dlz0ffum21npz2e3&st=nd950cen&dl=1"
+    },
+    {
+      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+      "hora": "20:00",
+      "url": "https://www.dropbox.com/scl/fi/ex9pp07u0r6ccr8vps7rz/RADIO-DA-ACDEMIA-POWER-HOUSE.mp3?rlkey=o31ena2fhkt3ts74nvv9gddt4&st=ehec7ew7&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "20:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
     },
     {
       "nome": "20:30 - VC TEM 30 MINUTOS",
       "hora": "20:30",
-      "url": "https://www.dropbox.com/scl/fi/ma8ft06rt04psu275vmbm/30-MINUTOS-PRAFINALIZAR.mp3?rlkey=mupa7oe3mmeuum3gv241cehvx&st=w84ht0bx&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/wh1ssflbea06q2rr0nhnr/30-MINUTOS-PRAFINALIZAR.mp3?rlkey=ka1ac0s1vlyhsrzrcathshb4y&st=fqlu2ssh&dl=1"
     },
     {
       "nome": "20:55 EM 5 MINUTOS ENCERRA",
       "hora": "20:55",
-      "url": "https://www.dropbox.com/scl/fi/i7yjlgx91t8vzf49exhkn/DENTRO-DE-5-MINUTOS-ESTAREMOS-ENCERRANDO.mp3?rlkey=ccelt0jbydmdge6xlycqb56zo&st=dwjlr5qc&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/jurdrzip6w3m9dxh4ncjp/DENTRO-DE-5-MINUTOS-ESTAREMOS-ENCERRANDO.mp3?rlkey=g1aypz962ro1rb5uzvnvylc9q&st=yuigrl0k&dl=1"
     },
     {
-      "nome": "21 HORAS",
+      "nome": "21 HORAS - HORA CERTA",
       "hora": "21:00",
-      "url": "https://www.dropbox.com/scl/fi/tl050qe4vkoxw8kjys9cv/21-HORA-CERTA.mp3?rlkey=aay40od3x5lus477w0zy2hh8d&st=lbwsnbem&dl=1"
+      "url": "https://www.dropbox.com/scl/fi/jbtfq499wicvahasktavq/21-HORA-CERTA.mp3?rlkey=7auajidcvo3eiyvhdw2bb44ix&st=oc9b5qim&dl=1"
+    },
+    {
+      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+      "hora": "21:00",
+      "url": "https://www.dropbox.com/scl/fi/sm4fah05mfntnffyc4gxf/ACADEMIA-POWER-HOUSE-ALEM-DA-ESTETICA-A-SAUDE.mp3?rlkey=dctb78li0ym0623yt96kfy6r0&st=szs2k0v8&dl=1"
+    },
+    {
+      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+      "hora": "21:00",
+      "url": "https://www.dropbox.com/scl/fi/bywemrho0sv8e6ov6ze1m/GUARDAR-BARRAS-E-ANILHAS-FAZ-PARTE-DO-TREINO.mp3?rlkey=obzf2rbhi70xchkx5b1or86su&st=h0prfsqn&dl=1"
     },
     {
       "nome": "21:01 - ENCERRANDO",
       "hora": "21:01",
-      "url": "https://www.dropbox.com/scl/fi/8cy2ew12z4mpd5h3skska/00-ENCERRANDO-AS-ATIVIDADES.mp3?rlkey=tysli53m54q0mvqephguth2a1&st=zec99csx&dl=1",
+      "url": "https://www.dropbox.com/scl/fi/mb15s05oegpj7cqccoqvu/00-ENCERRANDO-AS-ATIVIDADES.mp3?rlkey=tjk7zky9st80lnxj2ddi86fex&st=wj73lta9&dl=1",
       "pararApos": true
     }
   ],
-  "_origem": "Adaptado de AGENDADOR_PRO-radio-academia-2026-12-18_12-19.json em 18/12/2026. NAO publicado; teste local primeiro.",
+  "_origem": "Grade de teste Power House atualizada em 18/12/2026 com links novos da pasta Dropbox POWER HOUSE ACADEMIA. NAO subida ao GitHub nesta etapa; arquivo local para aprovacao.",
   "_avisos": [
-    "Links Dropbox conferidos em 18/12/2026: todos retornam pagina File Deleted; precisam ser reenviados/gerar links novos antes do teste ouvindo as insercoes.",
-    "Janela fim 21:05 (nao 21:00) para a hora certa das 21:00 e o encerramento das 21:01 poderem tocar; bloco 21:01 tem pararApos=true.",
-    "Sem dias da semana nos blocos = todos os dias, como no JSON original e nos agendamentos do painel; confirmar domingo.",
-    "Stream e o da Power House no DuVox (porta 7042): se os agendamentos de insercao do painel continuarem ativos, havera insercao duplicada; no teste local ouvir so o player, e ao implantar desligar as insercoes do painel ou usar stream so de musicas.",
-    "Nao ha vinheta da academia nem aviso guardar anilhas neste JSON: so hora certa de hora em hora e avisos de encerramento, como Fernando enviou."
+    "De hora em hora 05:00-21:00: hora certa + vinheta (alternando ALEM DA ESTETICA / RADIO DA ACDEMIA) + aviso guardar barras e anilhas, em fila no mesmo horario.",
+    "19:30 encerraremos as 21; 20:30 faltam 30; 20:55 faltam 5; 21:01 encerrando com pararApos=true.",
+    "Janela fim 21:05 para a fila das 21:00 e o encerramento das 21:01 poderem tocar.",
+    "Sem dias da semana nos blocos = todos os dias; confirmar domingo.",
+    "Stream DuVox porta 7042: se as insercoes do painel continuarem ativas, havera insercao duplicada ao implantar; desligar as do painel ou usar stream so de musicas.",
+    "Link ENCERRAMENTO-AS-21-HORAS recebido mas nao agendado, pois a grade usa 21:01 ENCERRANDO AS ATIVIDADES com pararApos."
   ]
 }
