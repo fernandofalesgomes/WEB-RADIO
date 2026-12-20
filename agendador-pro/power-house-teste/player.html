@@ -7,7 +7,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;f
 .card{width:min(92vw,420px);padding:28px;border:2px solid var(--cor,#00e5ff);border-radius:20px;box-shadow:0 0 24px var(--cor,#00e5ff);text-align:center;background:#1b1b1b}
 button{width:96px;height:96px;border-radius:50%;border:0;background:var(--cor,#00e5ff);cursor:pointer}
 button svg{width:44px;height:44px;fill:#111}
-#status{opacity:.85;font-size:14px;min-height:20px}
+#status{display:none}
 </style></head><body>
 <main class="card">
   <h1 id="nome" hidden></h1>
@@ -18,7 +18,7 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v3.5';
+const VERSAO = 'v3.6';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
