@@ -18,7 +18,7 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v3.4';
+const VERSAO = 'v3.5';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
@@ -253,7 +253,7 @@ async function tocarFila(blocos){
     const u=urlBloco(blocos[i]); return u&&!u.includes('COLE_AQUI');
   }).pop();
   const pararApos=blocos.some(b=>b.pararApos);
-  const overlapSeg=ehIOS?1.2:4.5; // v3.3 volta 4,5s antes fora do iPhone // v3.3: fora do iPhone volta 2,5s antes misturando na cauda; no iPhone 1,2s (o que ja deu certo)
+  const overlapSeg=ehIOS?2.2:4.5; // v3.5 iPhone volta 2,2s antes // v3.3 volta 4,5s antes fora do iPhone // v3.3: fora do iPhone volta 2,5s antes misturando na cauda; no iPhone 1,2s (o que ja deu certo)
   // v3.1 garantia de retomada: nao basta chamar play() uma vez. Depois
   // da fila, confere por ate ~12s se o stream esta tocando E avancando;
   // pausado -> play() de novo; travado sem avancar por 3s (buffer velho
