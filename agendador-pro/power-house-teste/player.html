@@ -18,7 +18,7 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v3.0';
+const VERSAO = 'v3.1';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
@@ -32,7 +32,7 @@ let volumeOk = true, desbloqueioConcluido = false;
 const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 let insercaoNoStream=false;
-// v3.0: garantia de retomada. retomadaSeq cancela o laco de garantia de
+// v3.1: garantia de retomada. retomadaSeq cancela o laco de garantia de
 // uma insercao antiga quando outra comeca ou o usuario para; os tempos
 // abaixo alimentam o vigia de stream travado (tocando mas sem avancar).
 let retomadaSeq=0, garantindoRetomada=false;
@@ -226,7 +226,7 @@ async function tocarFila(blocos){
   // demais no iPhone e arriscado: o stream.play() com a insercao ainda
   // tocando disputa a sessao de audio do iOS e o elemento pode acabar
   // pausado ou travado sem avancar (buffer velho de ~1min pausado).
-  // v3.0: sobreposicao curta de novo no iPhone (1,2s, perto do 1s que
+  // v3.1: sobreposicao curta de novo no iPhone (1,2s, perto do 1s que
   // voltou as 20:00) e, o principal, garantia de retomada depois da
   // fila (garantirRetomada): confere se o stream esta mesmo avancando
   // e, se estiver pausado ou travado, retenta play()/reconexao por
@@ -234,7 +234,7 @@ async function tocarFila(blocos){
   let retomadaIniciada=false, promessaRetomada=null;
   const retomarStream=()=>{
     if(retomadaIniciada||!tocando) return;
-    retomadaIniciada=true;
+    retomadaIniciada=true; try{stream.muted=false;}catch(e){}
     promessaRetomada=(async()=>{
       if(streamTrocado||stream.src!==grade.stream){
         stream.src=grade.stream;
@@ -253,8 +253,8 @@ async function tocarFila(blocos){
     const u=urlBloco(blocos[i]); return u&&!u.includes('COLE_AQUI');
   }).pop();
   const pararApos=blocos.some(b=>b.pararApos);
-  const overlapSeg=ehIOS?1.2:Math.max(0.9,fadeMs/1000);
-  // v3.0 garantia de retomada: nao basta chamar play() uma vez. Depois
+  const overlapSeg=2.5; // v3.1 stream volta 2,5s antes do fim, misturando na cauda
+  // v3.1 garantia de retomada: nao basta chamar play() uma vez. Depois
   // da fila, confere por ate ~12s se o stream esta tocando E avancando;
   // pausado -> play() de novo; travado sem avancar por 3s (buffer velho
   // apos a pausa da insercao) -> reconecta com load()+play() na borda
@@ -266,7 +266,7 @@ async function tocarFila(blocos){
     const dormir=ms=>new Promise(r=>setTimeout(r,ms));
     try{
       if(stream.src!==grade.stream){ stream.src=grade.stream; try{ stream.load(); }catch(e){} }
-      if(volumeOk&&stream.volume===0) fade(stream,grade.volume??1,fadeMs);
+      try{stream.muted=false;}catch(e){} if(volumeOk&&stream.volume===0) fade(stream,grade.volume??1,fadeMs);
       let tempoInicio=stream.currentTime, ultimoAvanco=Date.now(), reconexoes=0;
       for(let i=0;i<24;i++){
         if(seq!==retomadaSeq||!tocando||inserindo) return;
@@ -302,14 +302,14 @@ async function tocarFila(blocos){
     if(volumeOk&&!ehIOS){
       fade(stream,0,fadeMs);
       setTimeout(()=>{
-        if(inserindo&&stream.volume>0.05){ volumeOk=false; stream.pause(); }
+        if(inserindo&&stream.volume>0.05){ volumeOk=false; try{stream.muted=true;}catch(e){} // v3.1 nao pausa: stream segue no buffer, so mudo }
       },fadeMs+150);
     }else{
       // iPhone: PAUSA o stream (v2.4, tocou as 16:00). So mutar falhou
       // duas vezes (16:40 e 17:00): cortada sem insercao. Pausar libera a
       // sessao de audio para o elemento da insercao. Nenhum stream.play()
       // durante a insercao: um segundo play() pode roubar a sessao.
-      stream.pause();
+      try{stream.muted=true;}catch(e){} // v3.1 nao pausa: stream segue no buffer, so mudo
     }
     for(let i=0;i<blocos.length;i++){
       if(!tocando) break;
@@ -332,7 +332,7 @@ async function tocarFila(blocos){
   }finally{
     inserindo=false; insercaoNoStream=false; urlPreCarregada='';
     if(blocos.some(b=>b.pararApos)&&tocando){
-      tocando=false; stream.pause();
+      tocando=false; try{stream.muted=true;}catch(e){} // v3.1 nao pausa: stream segue no buffer, so mudo
       $('btn').innerHTML=playSvg; status('Encerrado');
     }else if(tocando){
       // Se a retomada antecipada nao disparou (arquivo curto, duracao
@@ -366,7 +366,7 @@ function conferir(){
   if(!dentroJanela(grade,d)){
     if(grade.janela?.foraDaJanela==='silencio'){
       if(volumeOk&&stream.volume>0) fade(stream,0,grade.fadeMs||900);
-      else if(!volumeOk&&!stream.paused) stream.pause();
+      else if(!volumeOk&&!stream.paused) try{stream.muted=true;}catch(e){} // v3.1 nao pausa: stream segue no buffer, so mudo
     }
     return;
   }
@@ -378,7 +378,7 @@ function conferir(){
     if(p&&p.catch) p.catch(()=>{}).finally(()=>{ conferir.religando=false; });
     else conferir.religando=false;
   }
-  // v3.0 vigia de travamento: stream "tocando" mas currentTime parado
+  // v3.1 vigia de travamento: stream "tocando" mas currentTime parado
   // por 4s fora de insercao (buffer velho/morto) reconecta na borda ao
   // vivo, no maximo uma vez a cada 8s. Nao age durante a garantia de
   // retomada pos-insercao, que ja esta cuidando disso.
@@ -433,7 +433,7 @@ $('btn').onclick=()=>{
   if(!grade){ status('Carregando grade… toque de novo'); carregarGrade(); return; }
   if(tocando){
     tocando=false; fadeSeq++; retomadaSeq++; if(cancelarBloco) cancelarBloco();
-    stream.pause(); insercao.pause();
+    try{stream.muted=true;}catch(e){} // v3.1 nao pausa: stream segue no buffer, so mudo insercao.pause();
     $('btn').innerHTML=playSvg; status('Parado'); return;
   }
   volumeOk=detectarVolume() && !ehIOS;
