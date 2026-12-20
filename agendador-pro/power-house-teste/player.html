@@ -18,7 +18,7 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v3.2';
+const VERSAO = 'v3.3';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
@@ -253,7 +253,7 @@ async function tocarFila(blocos){
     const u=urlBloco(blocos[i]); return u&&!u.includes('COLE_AQUI');
   }).pop();
   const pararApos=blocos.some(b=>b.pararApos);
-  const overlapSeg=ehIOS?1.2:2.5; // v3.2: fora do iPhone volta 2,5s antes misturando na cauda; no iPhone 1,2s (o que ja deu certo)
+  const overlapSeg=ehIOS?1.2:4.5; // v3.3 volta 4,5s antes fora do iPhone // v3.3: fora do iPhone volta 2,5s antes misturando na cauda; no iPhone 1,2s (o que ja deu certo)
   // v3.1 garantia de retomada: nao basta chamar play() uma vez. Depois
   // da fila, confere por ate ~12s se o stream esta tocando E avancando;
   // pausado -> play() de novo; travado sem avancar por 3s (buffer velho
@@ -309,7 +309,7 @@ async function tocarFila(blocos){
       // duas vezes (16:40 e 17:00): cortada sem insercao. Pausar libera a
       // sessao de audio para o elemento da insercao. Nenhum stream.play()
       // durante a insercao: um segundo play() pode roubar a sessao.
-      try{stream.pause();}catch(e){} // v3.2 iPhone: pausa (mutar ja falhou 2x); fora do iPhone nao pausa, so mudo/fade
+      try{stream.pause();}catch(e){} // v3.3 iPhone: pausa (mutar ja falhou 2x); fora do iPhone nao pausa, so mudo/fade
     }
     for(let i=0;i<blocos.length;i++){
       if(!tocando) break;
@@ -332,7 +332,7 @@ async function tocarFila(blocos){
   }finally{
     inserindo=false; insercaoNoStream=false; urlPreCarregada='';
     if(blocos.some(b=>b.pararApos)&&tocando){
-      tocando=false; try{stream.pause(); stream.muted=false;}catch(e){} // v3.2 encerrado: para de verdade
+      tocando=false; try{stream.pause(); stream.muted=false;}catch(e){} // v3.3 encerrado: para de verdade
       $('btn').innerHTML=playSvg; status('Encerrado');
     }else if(tocando){
       // Se a retomada antecipada nao disparou (arquivo curto, duracao
@@ -433,7 +433,7 @@ $('btn').onclick=()=>{
   if(!grade){ status('Carregando grade… toque de novo'); carregarGrade(); return; }
   if(tocando){
     tocando=false; fadeSeq++; retomadaSeq++; if(cancelarBloco) cancelarBloco();
-    try{stream.pause(); stream.muted=false;}catch(e){} insercao.pause(); // v3.2 stop para de verdade e desmuta pro proximo play
+    try{stream.pause(); stream.muted=false;}catch(e){} insercao.pause(); // v3.3 stop para de verdade e desmuta pro proximo play
     $('btn').innerHTML=playSvg; status('Parado'); return;
   }
   volumeOk=detectarVolume() && !ehIOS;
