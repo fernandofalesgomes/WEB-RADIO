@@ -302,7 +302,7 @@ async function tocarFila(blocos){
     if(volumeOk&&!ehIOS){
       fade(stream,0,fadeMs);
       setTimeout(()=>{
-        if(inserindo&&stream.volume>0.05){ volumeOk=false; try{stream.muted=true;}catch(e){} // v3.1 nao pausa: stream segue no buffer, so mudo }
+        if(inserindo&&stream.volume>0.05){ volumeOk=false; try{stream.muted=true;}catch(e){} }
       },fadeMs+150);
     }else{
       // iPhone: PAUSA o stream (v2.4, tocou as 16:00). So mutar falhou
