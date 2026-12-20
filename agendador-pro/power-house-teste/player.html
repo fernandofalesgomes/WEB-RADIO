@@ -18,7 +18,7 @@ button svg{width:44px;height:44px;fill:#111}
 'use strict';
 const qs = new URLSearchParams(location.search);
 const GRADE_URL = qs.get('grade') || 'grade.json';
-const VERSAO = 'v3.3';
+const VERSAO = 'v3.4';
 let grade = null, tocando = false, inserindo = false, inserindoDesde = 0;
 // iOS: volume e somente leitura (sempre 1). Detectado no clique do play;
 // sem volume controlavel nao ha fade possivel e o stream pausa na insercao.
@@ -452,7 +452,7 @@ $('btn').onclick=()=>{
 };
 carregarGrade().then(()=>{
   setInterval(conferir,1000);
-  setInterval(carregarGrade,(grade?.recarregarGradeMin||15)*60000);
+  setInterval(carregarGrade,60000); // v3.4 grade nova entra em ate 1 min
   // Relogio reserva pelo proprio audio: timeupdate do stream continua
   // disparando mesmo se o navegador estrangular timers em segundo plano.
   let ultimoTick=0;
