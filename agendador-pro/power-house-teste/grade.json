@@ -1,376 +1,496 @@
 {
-  "radio": "Academia Power House",
-  "nomeOriginalNoJson": "Rádio ACADEMIA",
-  "stream": "https://stm4.duvox.net:7042/stream",
-  "cor": "#1e90ff",
-  "mostrarNome": false,
-  "volume": 0.8,
-  "fadeMs": 900,
-  "preCargaSeg": 120,
-  "recarregarGradeMin": 15,
-  "janela": {
-    "inicio": "00:00",
-    "fim": "24:00",
-    "foraDaJanela": "silencio"
+ "radio": "Academia Power House",
+ "nomeOriginalNoJson": "Rádio ACADEMIA",
+ "stream": "https://stm4.duvox.net:7042/stream",
+ "cor": "#1e90ff",
+ "mostrarNome": false,
+ "volume": 0.8,
+ "fadeMs": 900,
+ "preCargaSeg": 120,
+ "recarregarGradeMin": 15,
+ "janela": {
+  "inicio": "00:00",
+  "fim": "24:00",
+  "foraDaJanela": "silencio"
+ },
+ "blocos": [
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "00:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
   },
-  "blocos": [
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "00:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "00:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "01:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "01:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "02:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "02:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "03:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "03:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "04:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "04:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "05 HORAS - HORA CERTA",
-      "hora": "05:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/05-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "05:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "05:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "06 HORAS - HORA CERTA",
-      "hora": "06:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/06-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "06:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "06:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "07 HORAS - HORA CERTA",
-      "hora": "07:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/07-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "07:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "07:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "08 HORAS - HORA CERTA",
-      "hora": "08:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/08-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "08:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "08:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "09 HORAS - HORA CERTA",
-      "hora": "09:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/09-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "09:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "09:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "10 HORAS - HORA CERTA",
-      "hora": "10:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/10-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "10:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "10:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "11 HORAS - HORA CERTA",
-      "hora": "11:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/11-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "11:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "11:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "12 HORAS - HORA CERTA",
-      "hora": "12:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/12-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "12:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "12:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "13 HORAS - HORA CERTA",
-      "hora": "13:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/13-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "13:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "13:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "14 HORAS - HORA CERTA",
-      "hora": "14:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/14-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "14:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "14:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "15 HORAS - HORA CERTA",
-      "hora": "15:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/15-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "15:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "15:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "16 HORAS - HORA CERTA",
-      "hora": "16:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/16-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "16:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "16:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "17 HORAS - HORA CERTA",
-      "hora": "17:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/17-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "17:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "17:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "18 HORAS - HORA CERTA",
-      "hora": "18:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/18-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "18:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "18:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "19 HORAS - HORA CERTA",
-      "hora": "19:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/19-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "19:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "19:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "19:30 - AS 21 HORAS ENCERRAREMOS",
-      "hora": "19:30",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/19-30-as-21-horas-encerraremos.mp3"
-    },
-    {
-      "nome": "20 HORAS - HORA CERTA",
-      "hora": "20:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/20-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "20:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "20:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "20:30 - VC TEM 30 MINUTOS",
-      "hora": "20:30",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/20-30-vc-tem-30-minutos.mp3"
-    },
-    {
-      "nome": "20:55 EM 5 MINUTOS ENCERRA",
-      "hora": "20:55",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/20-55-em-5-minutos-encerra.mp3"
-    },
-    {
-      "nome": "21 HORAS - HORA CERTA",
-      "hora": "21:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/21-horas-hora-certa.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "21:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "21:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "21:01 - ENCERRANDO",
-      "hora": "21:01",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/21-01-encerrando.mp3"
-    },
-    {
-      "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
-      "hora": "22:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "22:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    },
-    {
-      "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
-      "hora": "23:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
-    },
-    {
-      "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
-      "hora": "23:00",
-      "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
-    }
-  ],
-  "_origem": "Grade de teste Power House atualizada em 18/12/2026 com links novos da pasta Dropbox POWER HOUSE ACADEMIA. NAO subida ao GitHub nesta etapa; arquivo local para aprovacao.",
-  "_avisos": [
-    "De hora em hora 05:00-21:00: hora certa + vinheta (alternando ALEM DA ESTETICA / RADIO DA ACDEMIA) + aviso guardar barras e anilhas, em fila no mesmo horario.",
-    "19:30 encerraremos as 21; 20:30 faltam 30; 20:55 faltam 5; 21:01 encerrando SEM pararApos: apos o aviso o stream volta e segue tocando.",
-    "CORRECAO 18/12/2026: o arquivo 30 MINUTOS PRAFINALIZAR e o aviso de faltam 30 minutos para encerrar e toca SOMENTE as 20:30; nas insercoes de hora em hora o aviso e SOMENTE o GUARDAR BARRAS E ANILHAS FAZ PARTE DO TREINO.",
-    "STREAM 24H (decisao do Fernando em 18/12/2026 a noite): janela 00:00-24:00, o stream toca a noite toda mesmo depois do encerramento das 21:01, sem vinhetas fora dos horarios agendados. Fim 24:00 e nao 23:59 porque o player usa agora<fim; com 23:59 o ultimo minuto do dia ficaria mudo.",
-    "Sem dias da semana nos blocos = todos os dias; confirmar domingo.",
-    "Stream DuVox porta 7042: se as insercoes do painel continuarem ativas, havera insercao duplicada ao implantar; desligar as do painel ou usar stream so de musicas.",
-    "Link ENCERRAMENTO-AS-21-HORAS recebido mas nao agendado, pois a grade usa 21:01 ENCERRANDO AS ATIVIDADES.",
-    "CORRECAO 18/12/2026 (iPhone): links Dropbox trocados de dl=1 para raw=1; dl=1 forca download e o iOS nao toca inline, raw=1 serve o MP3 inline. O player v2.3 tambem converte dl=1 para raw=1 sozinho.",
-    "TESTE 18/12/2026 noite: copia da insercao das 21:00 as 22:45 (TESTE 22:45), mantida para o teste. Remover somente o TESTE 22:45 apos o teste; a janela 24h fica (decisao do Fernando).",
-    "MADRUGADA (decisao do Fernando em 18/12/2026 a noite): insercoes de hora em hora 22:00, 23:00, 00:00, 01:00, 02:00, 03:00 e 04:00, igual ao dia, obedecendo a janela 24h. Nao ha arquivos de hora certa 22-04 na pasta (so 05-21), entao madrugada e vinheta (alternando, hora par RADIO / hora impar ALEM DA ESTETICA) + aviso guardar barras e anilhas. Sem aviso de encerramento na madrugada."
-  ]
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "00:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "00:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "01:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "01:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "01:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "02:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "02:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "02:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "03:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "03:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "03:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "04:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "04:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "04:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "05 HORAS - HORA CERTA",
+   "hora": "05:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/05-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "05:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "05:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "05:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "06 HORAS - HORA CERTA",
+   "hora": "06:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/06-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "06:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "06:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "06:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "07 HORAS - HORA CERTA",
+   "hora": "07:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/07-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "07:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "07:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "07:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "08 HORAS - HORA CERTA",
+   "hora": "08:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/08-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "08:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "08:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "08:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "09 HORAS - HORA CERTA",
+   "hora": "09:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/09-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "09:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "09:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "09:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "10 HORAS - HORA CERTA",
+   "hora": "10:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/10-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "10:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "10:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "10:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "11 HORAS - HORA CERTA",
+   "hora": "11:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/11-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "11:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "11:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "11:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "12 HORAS - HORA CERTA",
+   "hora": "12:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/12-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "12:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "12:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "12:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "13 HORAS - HORA CERTA",
+   "hora": "13:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/13-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "13:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "13:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "13:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "14 HORAS - HORA CERTA",
+   "hora": "14:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/14-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "14:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "14:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "14:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "15 HORAS - HORA CERTA",
+   "hora": "15:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/15-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "15:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "15:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "15:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "16:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "16:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "16:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "16 HORAS - HORA CERTA",
+   "hora": "16:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/16-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "17 HORAS - HORA CERTA",
+   "hora": "17:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/17-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "17:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "17:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "17:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "18 HORAS - HORA CERTA",
+   "hora": "18:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/18-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "18:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "18:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "18:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "19 HORAS - HORA CERTA",
+   "hora": "19:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/19-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "19:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "19:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "19:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "19:30 - AS 21 HORAS ENCERRAREMOS",
+   "hora": "19:30",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/19-30-as-21-horas-encerraremos.mp3"
+  },
+  {
+   "nome": "20 HORAS - HORA CERTA",
+   "hora": "20:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/20-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "20:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "20:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "20:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "20:30 - VC TEM 30 MINUTOS",
+   "hora": "20:30",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/20-30-vc-tem-30-minutos.mp3"
+  },
+  {
+   "nome": "20:55 EM 5 MINUTOS ENCERRA",
+   "hora": "20:55",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/20-55-em-5-minutos-encerra.mp3"
+  },
+  {
+   "nome": "21 HORAS - HORA CERTA",
+   "hora": "21:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/21-horas-hora-certa.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "21:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "21:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "21:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "21:01 - ENCERRANDO",
+   "hora": "21:01",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/21-01-encerrando.mp3"
+  },
+  {
+   "nome": "VINHETA - RADIO DA ACDEMIA POWER HOUSE",
+   "hora": "22:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-radio-da-acdemia-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "22:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "22:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  },
+  {
+   "nome": "VINHETA - ACADEMIA POWER HOUSE ALEM DA ESTETICA A SAUDE",
+   "hora": "23:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/vinheta-academia-power-house-alem-da-estetica-a-saude.mp3"
+  },
+  {
+   "nome": "AVISO - REVEILLON FECHADO 31 E 01",
+   "hora": "23:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-reveillon-power-house.mp3"
+  },
+  {
+   "nome": "AVISO - GUARDAR BARRAS E ANILHAS",
+   "hora": "23:00",
+   "url": "https://fernandofalesgomes.github.io/WEB-RADIO/agendador-pro/power-house-teste/insercoes/aviso-guardar-barras-e-anilhas.mp3"
+  }
+ ],
+ "_origem": "Grade de teste Power House atualizada em 18/12/2026 com links novos da pasta Dropbox POWER HOUSE ACADEMIA. NAO subida ao GitHub nesta etapa; arquivo local para aprovacao.",
+ "_avisos": [
+  "De hora em hora 05:00-21:00: hora certa + vinheta (alternando ALEM DA ESTETICA / RADIO DA ACDEMIA) + aviso guardar barras e anilhas, em fila no mesmo horario.",
+  "19:30 encerraremos as 21; 20:30 faltam 30; 20:55 faltam 5; 21:01 encerrando SEM pararApos: apos o aviso o stream volta e segue tocando.",
+  "CORRECAO 18/12/2026: o arquivo 30 MINUTOS PRAFINALIZAR e o aviso de faltam 30 minutos para encerrar e toca SOMENTE as 20:30; nas insercoes de hora em hora o aviso e SOMENTE o GUARDAR BARRAS E ANILHAS FAZ PARTE DO TREINO.",
+  "STREAM 24H (decisao do Fernando em 18/12/2026 a noite): janela 00:00-24:00, o stream toca a noite toda mesmo depois do encerramento das 21:01, sem vinhetas fora dos horarios agendados. Fim 24:00 e nao 23:59 porque o player usa agora<fim; com 23:59 o ultimo minuto do dia ficaria mudo.",
+  "Sem dias da semana nos blocos = todos os dias; confirmar domingo.",
+  "Stream DuVox porta 7042: se as insercoes do painel continuarem ativas, havera insercao duplicada ao implantar; desligar as do painel ou usar stream so de musicas.",
+  "Link ENCERRAMENTO-AS-21-HORAS recebido mas nao agendado, pois a grade usa 21:01 ENCERRANDO AS ATIVIDADES.",
+  "CORRECAO 18/12/2026 (iPhone): links Dropbox trocados de dl=1 para raw=1; dl=1 forca download e o iOS nao toca inline, raw=1 serve o MP3 inline. O player v2.3 tambem converte dl=1 para raw=1 sozinho.",
+  "TESTE 18/12/2026 noite: copia da insercao das 21:00 as 22:45 (TESTE 22:45), mantida para o teste. Remover somente o TESTE 22:45 apos o teste; a janela 24h fica (decisao do Fernando).",
+  "MADRUGADA (decisao do Fernando em 18/12/2026 a noite): insercoes de hora em hora 22:00, 23:00, 00:00, 01:00, 02:00, 03:00 e 04:00, igual ao dia, obedecendo a janela 24h. Nao ha arquivos de hora certa 22-04 na pasta (so 05-21), entao madrugada e vinheta (alternando, hora par RADIO / hora impar ALEM DA ESTETICA) + aviso guardar barras e anilhas. Sem aviso de encerramento na madrugada."
+ ]
 }
