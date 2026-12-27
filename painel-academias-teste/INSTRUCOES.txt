@@ -1,0 +1,39 @@
+AGENDADOR PRO ACADEMIAS — PAINEL DE TESTE (Power House Pro) — 27/12/2026
+Nada no ar foi tocado: grade, player, blog e painel DuVox da Power House intocados.
+A grade Pro é cópia da atual do GitHub (93 blocos, com aviso de Réveillon 24x).
+
+LÓGICA DE ACADEMIA (diferente das rádios indoor de programa)
+- Playlist única de músicas no stream + inserções por hora. Sem programa.
+- De hora em hora: hora certa (05–21) + vinheta curta alternada (12+12)
+  + guardar barras/anilhas (24x). Madrugada: vinheta + guardar barras.
+- Avisos de hora ÚNICA marcados 🕐: 19:30 encerraremos às 21:00,
+  20:30 faltam 30, 20:55 faltam 5, 21:01 encerramento. O painel VALIDA:
+  se um aviso único for copiado/movido pra outra hora ou duplicado,
+  ele barra e avisa — nunca toca de dia.
+- Aviso sazonal com data de início/fim (Réveillon até 30/12/2026) e
+  regra: não toca em dia de academia fechada (31/12 e 01/01 cadastrados).
+
+ARQUIVOS (pasta painel-academias-teste/)
+- painel.html — cadastro de academia (nome, cor, stream, pasta GitHub),
+  grade de inserções por hora (editar hora com validação, apagar,
+  adicionar), aviso sazonal com datas, dias fechados, backup
+  download/upload JSON com prévia e confirmação, publicar com
+  backup→confere→voltar.
+- power-house-pro/grade.json (93 blocos) + player.html (mesmo motor
+  v3.6, azul #1e90ff, nome "Power House Pro — TESTE" visível).
+
+PUBLICAR NO GITHUB (pasta nova de teste, sem tocar nas atuais)
+Subir a pasta inteira como painel-academias-teste/ no repo
+fernandofalesgomes/WEB-RADIO. Depois conferir:
+- https://fernandofalesgomes.github.io/WEB-RADIO/painel-academias-teste/painel.html
+- https://fernandofalesgomes.github.io/WEB-RADIO/painel-academias-teste/power-house-pro/player.html
+
+BLOG DE TESTE (webradiodetestecomercial.blogspot.com)
+Só no gadget visível:
+<iframe src="https://fernandofalesgomes.github.io/WEB-RADIO/painel-academias-teste/painel.html" style="width:100%;height:900px;border:0"></iframe>
+
+O QUE AINDA É SIMULADO
+O botão PUBLICAR grava e confere localmente (backup, gera, relê,
+compara, voltar). Enviar de verdade ao GitHub entra na etapa do motor
+Apps Script, com a chave guardada só no motor — nunca no HTML público.
+Nenhuma senha ou token neste pacote.

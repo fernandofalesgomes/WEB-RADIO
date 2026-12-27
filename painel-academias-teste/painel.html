@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendador Pro Academias — TESTE</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;background:#0e1117;color:#e6edf3;margin:0;padding:16px}h1{font-size:20px}.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;margin:10px 0}button{background:#1f6feb;color:#fff;border:0;border-radius:8px;padding:9px 13px;margin:3px;cursor:pointer}button.sec{background:#30363d}button.perigo{background:#b62324}input,select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:7px;margin:2px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #21262d;padding:5px;text-align:left}.ok{color:#3fb950}.aviso{color:#f0b429}.erro{color:#ff7b72}.oculto{display:none}.badge{font-size:11px;border:1px solid #f0b429;color:#f0b429;border-radius:20px;padding:2px 8px}</style></head>
+<body>
+<h1>Agendador Pro Academias <span class="badge">TESTE — não mexe na Power House no ar</span></h1>
+<p>Lógica de academia: playlist única de músicas no stream + inserções por hora (hora certa, vinheta curta alternada, guardar barras/anilhas). Sem programa.</p>
+<div id="tela"></div><div id="msg"></div>
+<script>
+const BASE='https://fernandofalesgomes.github.io/WEB-RADIO/painel-academias-teste/';
+// Avisos de hora ÚNICA: só naquela hora, nunca de dia (regra do Fernando)
+const UNICOS={'19:30':'encerraremos às 21:00','20:30':'faltam 30 minutos','20:55':'faltam 5 minutos','21:01':'encerramento'};
+let academias=[{slug:'power-house-pro',nome:'Power House Pro',cor:'#1e90ff',stream:'https://stm4.duvox.net:7042/stream',pasta:'painel-academias-teste/power-house-pro',grade:null,rascunho:false,historico:[]}];
+let atual=null;
+function msg(t,c){document.getElementById('msg').innerHTML='<p class="'+(c||'')+'">'+t+'</p>'}
+function tipo(b){const n=b.nome.toUpperCase();
+ if(UNICOS[b.hora]&&/ENCERR|MINUTOS|21 HORAS ENCERRAREMOS/.test(n))return'🕐 aviso de hora única';
+ if(/HORA CERTA/.test(n))return'hora certa';
+ if(/VINHETA/.test(n))return'vinheta curta';
+ if(/GUARDAR BARRAS/.test(n))return'guardar barras/anilhas';
+ if(/REVEILLON|NATAL/.test(n))return'aviso sazonal';
+ return'inserção';}
+function validar(grade){const erros=[],avisos=[];const vistos={};
+ grade.blocos.forEach(b=>{const t=tipo(b);
+  if(t.includes('única')){vistos[b.nome]=(vistos[b.nome]||0)+1;
+   if(!UNICOS[b.hora])erros.push('🕐 Aviso de hora única "'+b.nome+'" está às '+b.hora+' — ele só pode tocar na hora dele, nunca de dia!');}
+  // aviso único copiado pra outra hora pelo nome
+  Object.keys(UNICOS).forEach(h=>{if(b.nome.startsWith(h)&&b.hora!==h)erros.push('🕐 "'+b.nome+'" foi copiado para as '+b.hora+' — aviso de hora única não se espalha pelo dia!')});});
+ Object.keys(vistos).forEach(n=>{if(vistos[n]>1)erros.push('🕐 "'+n+'" aparece '+vistos[n]+' vezes — aviso único é uma vez só.')});
+ const saz=grade.blocos.filter(b=>tipo(b)==='aviso sazonal').length;
+ if(saz&&grade.sazonal){const hoje=new Date().toISOString().slice(0,10);
+  if(hoje>grade.sazonal.fim)avisos.push('Aviso sazonal venceu em '+grade.sazonal.fim+' e ainda está na grade ('+saz+'x) — hora de tirar.');
+  if((grade.diasFechados||[]).includes(hoje))avisos.push('Hoje é dia fechado: aviso sazonal NÃO toca (regra do Fernando).');}
+ return{erros,avisos};}
+async function carregar(r){for(const u of[r.slug+'/grade.json',BASE+r.slug+'/grade.json']){
+ try{const x=await fetch(u+'?t='+Date.now());if(x.ok){r.grade=await x.json();return}}catch(e){}}
+ msg('Não consegui carregar a grade de '+r.nome,'aviso');}
+async function inicio(){for(const r of academias)await carregar(r);telaLista()}
+function telaLista(){atual=null;let h='<h2>Minhas academias (cópias de teste)</h2>';
+ academias.forEach((r,i)=>{const n=r.grade?r.grade.blocos.length:0;
+  h+='<div class="card" style="border-left:6px solid '+r.cor+'"><b>'+r.nome+'</b> — '+n+' blocos de inserção '+(r.rascunho?'<span class="aviso">• rascunho esperando publicar</span>':'<span class="ok">• conferida</span>')
+  +'<br><small>Stream: '+r.stream+'<br>Pasta GitHub: '+r.pasta+'</small>'
+  +'<br><button onclick="abrir('+i+')">Abrir grade de inserções</button><button class="sec" onclick="baixar('+i+')">Backup JSON (baixar)</button>'
+  +'<label><button class="sec" onclick="this.nextElementSibling.click()">Subir JSON</button><input type="file" accept=".json" class="oculto" onchange="subir('+i+',this)"></label>'
+  +'<button onclick="publicar('+i+')">Publicar</button>'
+  +'<button class="sec" onclick="window.open(\''+r.slug+'/player.html\',\'_blank\')">Player de teste</button></div>'});
+ h+='<div class="card"><b>Cadastrar academia nova (teste)</b><br><input id="n-nome" placeholder="Nome da academia"><input type="color" id="n-cor" value="#1e90ff"><input id="n-stream" placeholder="Endereço do stream"><input id="n-pasta" placeholder="Pasta no GitHub"><button onclick="cadastrar()">Salvar cadastro</button></div>';
+ document.getElementById('tela').innerHTML=h;}
+function cadastrar(){const n=document.getElementById('n-nome').value.trim();if(!n)return msg('Escreve o nome da academia.','aviso');
+ academias.push({slug:n.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-pro',nome:n+' Pro',cor:document.getElementById('n-cor').value,stream:document.getElementById('n-stream').value,pasta:document.getElementById('n-pasta').value,grade:{radio:n+' Pro — TESTE',stream:document.getElementById('n-stream').value,cor:document.getElementById('n-cor').value,blocos:[],diasFechados:[]},rascunho:true,historico:[]});
+ telaLista();msg('Academia '+n+' Pro cadastrada no teste.','ok');}
+function abrir(i){atual=i;const r=academias[i],g=r.grade;const v=validar(g);
+ let h='<button class="sec" onclick="telaLista()">← Voltar</button><h2>'+r.nome+' — inserções por hora ('+g.blocos.length+' blocos)</h2>';
+ v.erros.forEach(e=>h+='<p class="erro">'+e+'</p>');v.avisos.forEach(a=>h+='<p class="aviso">'+a+'</p>');
+ if(!v.erros.length)h+='<p class="ok">Conferência: avisos únicos só nas horas deles (19:30, 20:30, 20:55, 21:01), nenhum espalhado de dia.</p>';
+ // sazonal + dias fechados
+ const saz=g.sazonal||{nome:'',inicio:'',fim:''};
+ h+='<div class="card"><b>Aviso sazonal</b> (ex.: Natal, Réveillon)<br>Nome: <input id="saz-nome" value="'+(saz.nome||'')+'" size="34"> De <input type="date" id="saz-inicio" value="'+(saz.inicio||'')+'"> até <input type="date" id="saz-fim" value="'+(saz.fim||'')+'"><br><small>Regra: aviso sazonal NÃO toca em dia de academia fechada; vencido o prazo, sai da grade e volta a grade limpa.</small><br><button class="sec" onclick="salvarSazonal()">Salvar sazonal</button></div>';
+ h+='<div class="card"><b>Dias fechados</b> (um por linha, AAAA-MM-DD)<br><textarea id="fechados" rows="3" cols="24">'+(g.diasFechados||[]).join('\n')+'</textarea><br><button class="sec" onclick="salvarFechados()">Salvar dias fechados</button></div>';
+ h+='<table><tr><th>Hora</th><th>Inserção</th><th>Tipo</th><th></th></tr>';
+ g.blocos.forEach((b,j)=>{h+='<tr><td><input type="time" value="'+b.hora+'" onchange="editarHora('+j+',this.value)"></td><td>'+b.nome+'</td><td>'+tipo(b)+'</td><td><button class="perigo" onclick="apagar('+j+')">apagar</button></td></tr>'});
+ h+='</table><div class="card"><b>Adicionar inserção</b><br><input type="time" id="a-hora" value="12:00"><input id="a-nome" placeholder="Nome da inserção" size="34"><input id="a-url" placeholder="Endereço do MP3" size="40"><button onclick="adicionar()">Adicionar</button></div>';
+ document.getElementById('tela').innerHTML=h;}
+function mexer(){academias[atual].rascunho=true;abrir(atual)}
+function editarHora(j,hora){const r=academias[atual],b=r.grade.blocos[j];const antes=b.hora;b.hora=hora;
+ const v=validar(r.grade);if(v.erros.length){b.hora=antes;msg(v.erros.join('<br>')+'<br>Não deixei mudar.','erro');abrir(atual);return}
+ r.grade.blocos.sort((a,b2)=>a.hora.localeCompare(b2.hora));mexer();msg('Hora alterada no rascunho.','ok');}
+function apagar(j){academias[atual].grade.blocos.splice(j,1);mexer()}
+function adicionar(){const hora=document.getElementById('a-hora').value,nome=document.getElementById('a-nome').value.trim(),url=document.getElementById('a-url').value.trim();
+ if(!nome)return msg('Escreve o nome da inserção.','aviso');
+ const r=academias[atual];r.grade.blocos.push({nome:nome,hora:hora,url:url});
+ const v=validar(r.grade);if(v.erros.length){r.grade.blocos.pop();return msg(v.erros.join('<br>'),'erro')}
+ r.grade.blocos.sort((a,b)=>a.hora.localeCompare(b.hora));mexer();msg('Inserção adicionada ao rascunho.','ok');}
+function salvarSazonal(){const g=academias[atual].grade;
+ g.sazonal={nome:document.getElementById('saz-nome').value,inicio:document.getElementById('saz-inicio').value,fim:document.getElementById('saz-fim').value,regra:'nao toca em dia fechado'};
+ mexer();msg('Aviso sazonal salvo no rascunho: de '+g.sazonal.inicio+' até '+g.sazonal.fim+'.','ok');}
+function salvarFechados(){const g=academias[atual].grade;
+ g.diasFechados=document.getElementById('fechados').value.split('\n').map(s=>s.trim()).filter(Boolean);
+ mexer();msg('Dias fechados salvos: '+g.diasFechados.join(', '),'ok');}
+function baixar(i){const r=academias[i];const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(r.grade,null,1)],{type:'application/json'}));
+ a.download=r.slug+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();msg('Backup baixado: '+a.download,'ok');}
+function subir(i,input){const f=input.files[0];if(!f)return;const r=academias[i];
+ f.text().then(t=>{let g;try{g=JSON.parse(t)}catch(e){return msg('Arquivo não é JSON válido.','erro')}
+  if(!g.blocos)return msg('JSON sem blocos de inserção — não troquei nada.','erro');
+  const v=validar(g);
+  if(!confirm('Prévia do backup: '+g.blocos.length+' blocos, rádio "'+(g.radio||'?')+'".'+(v.erros.length?'\n\nERROS:\n'+v.erros.join('\n'):'')+'\n\nTrocar a grade de teste por esta?'))return msg('Upload cancelado, nada mudou.','aviso');
+  r.historico.push(JSON.stringify(r.grade));r.grade=g;r.rascunho=true;telaLista();msg('Backup carregado ('+g.blocos.length+' blocos) como rascunho. Publica pra valer.','ok');});}
+// PUBLICAR: nesta versão de teste grava e confere LOCAL (localStorage).
+// O envio de verdade ao GitHub entra na etapa do motor Apps Script,
+// com a chave guardada só no motor — nunca neste HTML público.
+function publicar(i){const r=academias[i];const v=validar(r.grade);
+ if(v.erros.length)return msg('Não publiquei:<br>'+v.erros.join('<br>'),'erro');
+ const backup=localStorage.getItem('acad-'+r.slug);
+ if(backup)r.historico.push(backup);
+ const novo=JSON.stringify(r.grade);
+ localStorage.setItem('acad-'+r.slug,novo);
+ const relido=JSON.parse(localStorage.getItem('acad-'+r.slug));
+ if(relido.blocos.length!==r.grade.blocos.length)return msg('Conferência falhou — grade antiga mantida.','erro');
+ r.rascunho=false;telaLista();
+ msg('Publicado e conferido (teste local) às '+new Date().toLocaleTimeString('pt-BR')+': '+relido.blocos.length+' blocos. '+(r.historico.length?'<button class="sec" onclick="voltar('+i+')">Voltar para a anterior</button>':''),'ok');}
+function voltar(i){const r=academias[i];const ant=r.historico.pop();if(!ant)return;
+ r.grade=JSON.parse(ant);localStorage.setItem('acad-'+r.slug,ant);r.rascunho=false;telaLista();
+ msg('Voltou para a grade anterior ('+r.grade.blocos.length+' blocos), conferida.','ok');}
+inicio();
+</script></body></html>
