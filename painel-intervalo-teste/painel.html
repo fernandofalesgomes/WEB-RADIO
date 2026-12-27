@@ -3,7 +3,7 @@
 <style>body{font-family:Segoe UI,Arial,sans-serif;background:#0e1117;color:#e6edf3;margin:0;padding:16px}h1{font-size:20px}.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;margin:10px 0}button{background:#1f6feb;color:#fff;border:0;border-radius:8px;padding:9px 13px;margin:3px;cursor:pointer}button.sec{background:#30363d}button.perigo{background:#b62324}input,select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:7px;margin:2px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #21262d;padding:5px;text-align:left}.ok{color:#3fb950}.aviso{color:#f0b429}.erro{color:#ff7b72}.oculto{display:none}.badge{font-size:11px;border:1px solid #f0b429;color:#f0b429;border-radius:20px;padding:2px 8px}small{color:#9da7b3}</style></head>
 <body>
 <h1>Agendador Pro Intervalo <span class="badge">TESTE — não mexe em nada no ar</span></h1>
-<p>Rádio indoor por <b>intervalo</b>: a cada X minutos sai a inserção (fade out do stream, toca, volta com fade in) e o player <b>alterna pro próximo stream</b> do rodízio — cada stream é um estilo musical, pra dar variedade conforme o cliente.</p>
+<p>Rádio indoor por <b>intervalo</b>: a cada X minutos sai a inserção — <b>intervalo independente por turno</b> (manhã, tarde e noite, cada um com seu horário e seu intervalo) (fade out do stream, toca, volta com fade in) e o player <b>alterna pro próximo stream</b> do rodízio — cada stream é um estilo musical, pra dar variedade conforme o cliente.</p>
 <div id="tela"></div><div id="msg"></div>
 <script>
 const BASE='https://fernandofalesgomes.github.io/WEB-RADIO/painel-intervalo-teste/';
@@ -14,7 +14,11 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function resumo(g){if(!g)return'sem grade';
  const st=(g.streams||[]).filter(s=>s.ativo!==false).length;
  const ins=(g.insercoes||[]).filter(s=>s.ativo!==false).length;
- return st+' estilos no rodízio · '+ins+' inserções · a cada '+(g.intervaloMin||15)+' min · janela '+((g.janela||{}).inicio||'00:00')+'–'+((g.janela||{}).fim||'23:59');}
+ const turnos=(g.turnos&&g.turnos.length)?g.turnos.map(t=>t.nome+' '+t.intervaloMin+'min').join(' · '):'a cada '+(g.intervaloMin||15)+' min';
+ return st+' estilos no rodízio · '+ins+' inserções · '+turnos+' · janela '+((g.janela||{}).inicio||'00:00')+'–'+((g.janela||{}).fim||'23:59');}
+function turnosDe(g){if(g.turnos&&g.turnos.length)return g.turnos;
+ const iv=g.intervaloMin||15;
+ return[{nome:'Manhã',inicio:'06:00',fim:'12:00',intervaloMin:iv},{nome:'Tarde',inicio:'12:00',fim:'18:00',intervaloMin:iv},{nome:'Noite',inicio:'18:00',fim:'22:00',intervaloMin:iv}];}
 function validar(g){const erros=[],avisos=[];
  if(!g||!Array.isArray(g.streams))return{erros:['Grade sem lista de streams.'],avisos};
  const ativos=g.streams.filter(s=>s.ativo!==false&&s.url);
@@ -24,9 +28,11 @@ function validar(g){const erros=[],avisos=[];
   if(s.ativo!==false&&!s.url)erros.push('Stream "'+(s.nome||i+1)+'" ativo sem endereço.');});
  (g.insercoes||[]).forEach((b,i)=>{if(b.ativo!==false&&!b.url)erros.push('Inserção "'+(b.nome||i+1)+'" ativa sem endereço do MP3.');});
  if(!(g.insercoes||[]).some(b=>b.ativo!==false&&b.url))avisos.push('Nenhuma inserção ativa: toca só stream, sem troca por intervalo.');
- const iv=Number(g.intervaloMin);
- if(!iv||iv<1)erros.push('Intervalo precisa ser de pelo menos 1 minuto.');
- if(iv>0&&iv<5)avisos.push('Intervalo de '+iv+' min é curto — bom pra teste, no ar o normal é 10–20 min.');
+ const turnos=(g.turnos&&g.turnos.length)?g.turnos:[{nome:'Único',intervaloMin:g.intervaloMin}];
+ turnos.forEach(t=>{const iv=Number(t.intervaloMin);
+  if(!iv||iv<1)erros.push('Turno '+t.nome+': intervalo precisa ser de pelo menos 1 minuto.');
+  if(iv>0&&iv<5)avisos.push('Turno '+t.nome+': intervalo de '+iv+' min é curto — bom pra teste, no ar o normal é 10–20 min.');
+  if(t.inicio&&t.fim&&t.inicio===t.fim)erros.push('Turno '+t.nome+' com início igual ao fim.');});
  const j=g.janela||{};
  if(j.inicio&&j.fim&&j.inicio===j.fim)erros.push('Janela com início igual ao fim.');
  const au=g.avisoUnico||{};
@@ -55,7 +61,7 @@ function cadastrar(){const n=document.getElementById('n-nome').value.trim();if(!
  const cor=document.getElementById('n-cor').value;
  radios.push({slug:n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')+'-pro',nome:n+' Pro',cor:cor,
   pasta:document.getElementById('n-pasta').value,
-  grade:{radio:n+' Pro — TESTE',cor:cor,mostrarNome:true,volume:1,fadeMs:1200,intervaloMin:15,
+  grade:{radio:n+' Pro — TESTE',cor:cor,mostrarNome:true,volume:1,fadeMs:1200,intervaloMin:15,turnos:[{nome:'Manhã',inicio:'06:00',fim:'12:00',intervaloMin:15},{nome:'Tarde',inicio:'12:00',fim:'18:00',intervaloMin:10},{nome:'Noite',inicio:'18:00',fim:'22:00',intervaloMin:20}],
    janela:{inicio:'06:00',fim:'22:00'},streams:[],insercoes:[],
    avisoUnico:{nome:'',url:'',hora:'',ativo:false}},
   rascunho:true,historico:[]});
@@ -79,9 +85,12 @@ function abrir(i){atual=i;const r=radios[i],g=r.grade;if(!g)return msg('Grade n�
  v.avisos.forEach(a=>h+='<p class="aviso">'+esc(a)+'</p>');
  if(!v.erros.length)h+='<p class="ok">Conferência: rodízio, inserções, intervalo e janela válidos.</p>';
  h+='<div class="card"><b>Rádio</b><br>Nome: <input id="r-nome" value="'+esc(g.radio||r.nome)+'" size="34"> Cor: <input type="color" id="r-cor" value="'+esc(g.cor||r.cor)+'">'
-  +'<br><b>Intervalo das inserções:</b> a cada <input type="number" id="r-intervalo" min="1" max="240" value="'+(g.intervaloMin||15)+'" style="width:64px"> minutos'
+  +'<br><b>Intervalo das inserções por turno</b> <small>(cada turno independente: horário e intervalo próprios; ex. manhã 15, tarde 10, noite 20)</small>'
+  +'<table><tr><th>Turno</th><th>De</th><th>Até</th><th>Inserção a cada</th></tr>'
+  +turnosDe(g).map((t,j)=>'<tr><td><b>'+esc(t.nome)+'</b></td><td><input type="time" id="t-ini-'+j+'" value="'+esc(t.inicio)+'"></td><td><input type="time" id="t-fim-'+j+'" value="'+esc(t.fim)+'"></td><td><input type="number" id="t-int-'+j+'" min="1" max="240" value="'+t.intervaloMin+'" style="width:64px"> minutos</td></tr>').join('')
+  +'</table>'
   +'<br><b>Janela de funcionamento:</b> de <input type="time" id="r-inicio" value="'+esc((g.janela||{}).inicio||'06:00')+'"> até <input type="time" id="r-fim" value="'+esc((g.janela||{}).fim||'22:00')+'"> <small>(fora da janela, silêncio)</small>'
-  +'<br><button class="sec" onclick="salvarRadio()">Salvar rádio/intervalo/janela</button></div>';
+  +'<br><button class="sec" onclick="salvarRadio()">Salvar rádio/turnos/janela</button></div>';
  h+=tabelaItens('Streams por estilo (ordem do rodízio — a cada inserção entra o próximo)',g.streams||[],'streams');
  h+=tabelaItens('Inserções (tocam na ordem, a cada intervalo)',g.insercoes||[],'insercoes');
  h+='<div class="card"><b>🕐 Aviso de hora única (opcional)</b> — toca uma vez no dia, na hora dele, e também alterna o stream.<br>'
@@ -95,9 +104,13 @@ function mexer(){radios[atual].rascunho=true;abrir(atual)}
 function salvarRadio(){const r=radios[atual],g=r.grade;
  g.radio=document.getElementById('r-nome').value.trim()||g.radio;
  g.cor=document.getElementById('r-cor').value;r.cor=g.cor;
- g.intervaloMin=Math.max(1,Number(document.getElementById('r-intervalo').value)||15);
+ g.turnos=turnosDe(g).map((t,j)=>({nome:t.nome,
+  inicio:document.getElementById('t-ini-'+j).value||t.inicio,
+  fim:document.getElementById('t-fim-'+j).value||t.fim,
+  intervaloMin:Math.max(1,Number(document.getElementById('t-int-'+j).value)||15)}));
+ g.intervaloMin=g.turnos[0].intervaloMin;
  g.janela={inicio:document.getElementById('r-inicio').value||'06:00',fim:document.getElementById('r-fim').value||'22:00'};
- mexer();msg('Salvo no rascunho: inserção a cada '+g.intervaloMin+' min, janela '+g.janela.inicio+'–'+g.janela.fim+'.','ok');}
+ mexer();msg('Salvo no rascunho: '+g.turnos.map(t=>t.nome+' '+t.inicio+'–'+t.fim+' a cada '+t.intervaloMin+' min').join(' · ')+', janela '+g.janela.inicio+'–'+g.janela.fim+'.','ok');}
 function editarItem(lista,j,campo,valor){radios[atual].grade[lista][j][campo]=valor;mexer()}
 function mover(lista,j,dir){const l=radios[atual].grade[lista],k=j+dir;
  if(k<0||k>=l.length)return;const t=l[j];l[j]=l[k];l[k]=t;mexer()}

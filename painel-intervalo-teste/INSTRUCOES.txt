@@ -2,8 +2,13 @@ AGENDADOR PRO INTERVALO — PAINEL+PLAYER DE TESTE — 27/12/2026
 Nada no ar foi tocado: rádios, grades, players e blogs atuais intocados.
 
 O MODELO (terceiro tipo de rádio indoor)
-- Inserções por INTERVALO de tempo estipulado (ex.: a cada 15 min),
-  não por hora marcada nem por programa.
+- Inserções por INTERVALO de tempo estipulado, não por hora marcada
+  nem por programa. Intervalo INDEPENDENTE por turno: manhã, tarde
+  e noite, cada turno com hora de início/fim e intervalo próprios
+  (ex.: manhã 06:00–12:00 a cada 15 min, tarde 12:00–18:00 a cada
+  10, noite 18:00–22:00 a cada 20). O player usa o intervalo do
+  turno atual; ao virar o turno, o próximo intervalo já segue a
+  regra nova, sem cortar inserção em andamento.
 - A cada inserção, o player ALTERNA DE STREAM: cada stream cadastrado
   é um estilo musical diferente, e o rodízio dá a variedade conforme
   o cliente (ex.: sertanejo → forró → MPB → volta ao sertanejo).
@@ -14,7 +19,9 @@ O MODELO (terceiro tipo de rádio indoor)
   stream pausa na inserção, áudio desbloqueado no gesto.
 
 EXEMPLO PRÉ-CARREGADO (pra ouvir a troca rápido)
-- Intervalo de TESTE: 2 minutos (no uso real, ajustar no painel).
+- Intervalos de TESTE por turno, curtos pra ouvir: manhã (00:00–12:00)
+  2 min, tarde (12:00–18:00) 3 min, noite (18:00–23:59) 4 min.
+  No uso real, ajustar horários e intervalos no painel.
 - 3 streams públicos já usados, sem senha no endereço:
   Estilo 1 Treino (Power House, porta 7042),
   Estilo 2 Loja (Lojão da Troca, porta 7030),
@@ -22,21 +29,23 @@ EXEMPLO PRÉ-CARREGADO (pra ouvir a troca rápido)
 - 2 inserções de exemplo: MP3 públicos da Power House no GitHub
   (vinheta + aviso guardar barras).
 - Janela 00:00–23:59 no teste; aviso de hora única desligado.
-- O player de teste mostra na tela o estilo tocando e a contagem pra
-  próxima inserção, pra conferir a troca sem adivinhar.
+- O player de teste mostra na tela o estilo tocando, o turno atual
+  com seu intervalo e a contagem pra próxima inserção.
 
 ARQUIVOS (pasta painel-intervalo-teste/)
 - painel.html — cadastro da rádio (nome, cor), streams por estilo
   (nome + endereço, ordem do rodízio com ↑↓, ligar/desligar, apagar,
   adicionar), inserções (nome + endereço MP3, ordem, ligar/desligar),
-  intervalo em minutos, janela de funcionamento (início/fim, fora =
+  turnos manhã/tarde/noite (início/fim + intervalo de cada um),
+  janela de funcionamento (início/fim, fora =
   silêncio), aviso de hora única opcional 🕐, backup download/upload
   JSON com prévia e confirmação, publicar com backup→confere→voltar.
-  Valida: stream/inserção ativa sem endereço, intervalo < 1 min,
+  Valida: stream/inserção ativa sem endereço, intervalo de turno < 1 min,
+  turno com início igual ao fim,
   aviso único ligado sem hora/endereço; avisa se endereço tiver
   senha/código (JSON público no GitHub).
 - radio-intervalo-pro/grade.json + player.html (motor intervalo
-  v1.0-teste, cor âmbar #f59e0b, nome "Rádio Intervalo Pro — TESTE").
+  v1.1-teste (turnos), cor âmbar #f59e0b, nome "Rádio Intervalo Pro — TESTE").
 
 PUBLICAR NO GITHUB (pasta nova de teste, sem tocar nas atuais)
 Subir a pasta inteira como painel-intervalo-teste/ no repo
