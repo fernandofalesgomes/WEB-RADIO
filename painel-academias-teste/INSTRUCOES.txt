@@ -64,3 +64,14 @@ O botão PUBLICAR grava e confere localmente (backup, gera, relê,
 compara, voltar). Enviar de verdade ao GitHub entra na etapa do motor
 Apps Script, com a chave guardada só no motor — nunca no HTML público.
 Nenhuma senha ou token neste pacote.
+
+CORREÇÃO 27/12/2026 — CADASTRO E BLOCOS
+- Nome da academia não ganha "Pro" repetido: quem já tem Pro no nome
+  (ex.: Power House Pro 01) fica como está; sem Pro, ganha uma vez só.
+  Cadastro/rascunho antigo com nome duplicado é corrigido ao abrir.
+- Bloco sem endereço do MP3 NÃO entra na grade: adicionar, editar,
+  duplicar, importar, baixar backup, copiar JSON e publicar barram
+  com aviso claro.
+- Bloco duplicado (mesmo nome + mesma hora) é barrado na conferência.
+- Duplicar pede confirmação e a cópia entra marcada "(cópia)", pra
+  mudar hora/nome depois — nunca cópia idêntica silenciosa.

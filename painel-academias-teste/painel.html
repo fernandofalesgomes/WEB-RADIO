@@ -163,8 +163,21 @@ function tipo(b){const n=(b.nome||'').toUpperCase();
  return'inserção';}
 function turno(hora){const h=parseInt((hora||'00').slice(0,2),10);
  if(h<5)return'madrugada';if(h<12)return'manha';if(h<18)return'tarde';return'noite';}
-function validar(grade){const erros=[],avisos=[];const vistos={};
+function nomePro(n){let nome=String(n||'').trim().replace(/\s+/g,' ');
+ nome=nome.replace(/(\s*[—-]\s*TESTE)+$/i,'').trim();
+ while(/\bPro(\s+Pro)+$/i.test(nome))nome=nome.replace(/\s+Pro$/i,'');
+ if(/\bPro\b/i.test(nome.replace(/\s+Pro$/i,'')))nome=nome.replace(/\s+Pro$/i,'');
+ if(!/\bPro\b/i.test(nome))nome=nome+' Pro';
+ return nome;}
+function slugPro(nome){const base=nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+ return /(^|-)pro(-|$)/.test(base)?base:base+'-pro';}
+function chaveBloco(b){return String(b.nome||'').trim().toLowerCase().replace(/\s+/g,' ')+'|'+String(b.hora||'').trim();}
+function validar(grade){const erros=[],avisos=[];const vistos={};const chaves={};
  (grade.blocos||[]).forEach(b=>{const t=tipo(b);
+  if(!String(b.nome||'').trim())erros.push('Bloco das '+(b.hora||'?')+' está sem nome — escreve o nome da inserção.');
+  if(!/^\d{2}:\d{2}$/.test(b.hora||''))erros.push('"'+(b.nome||'Bloco')+'" está sem hora válida.');
+  if(!String(b.url||'').trim())erros.push('"'+(b.nome||'Bloco')+'" ('+(b.hora||'?')+') está SEM endereço do MP3 — cola o endereço ou apaga o bloco; sem endereço ele não toca.');
+  const chave=chaveBloco(b);if(!chaves[chave])chaves[chave]={nome:b.nome,hora:b.hora,n:0};chaves[chave].n++;
   if(t.includes('única')){vistos[b.nome]=(vistos[b.nome]||0)+1;
    if(!UNICOS[b.hora])erros.push('🕐 Aviso de hora única "'+b.nome+'" está às '+b.hora+' — ele só pode tocar na hora dele, nunca de dia!');}
   Object.keys(UNICOS).forEach(h=>{if((b.nome||'').startsWith(h)&&b.hora!==h)
@@ -172,6 +185,8 @@ function validar(grade){const erros=[],avisos=[];const vistos={};
   if(b.url&&/[?&](token|senha|password|access|auth|key)=/i.test(b.url))
    avisos.push('⚠️ "'+b.nome+'" tem código de acesso no endereço — a grade fica pública no GitHub, esse código fica exposto.');});
  Object.keys(vistos).forEach(n=>{if(vistos[n]>1)erros.push('🕐 "'+n+'" aparece '+vistos[n]+' vezes — aviso único é uma vez só.')});
+ Object.values(chaves).forEach(c=>{if(c.n>1)
+  erros.push('Bloco duplicado: "'+c.nome+'" aparece '+c.n+' vezes às '+c.hora+' — muda a hora/nome de um deles ou apaga a cópia.');});
  const saz=(grade.blocos||[]).filter(b=>tipo(b)==='aviso sazonal').length;
  if(saz&&grade.sazonal){const hoje=new Date().toISOString().slice(0,10);
   if(grade.sazonal.fim&&hoje>grade.sazonal.fim)avisos.push('Aviso sazonal venceu em '+grade.sazonal.fim+' e ainda está na grade ('+saz+'x) — hora de tirar.');
@@ -193,9 +208,10 @@ async function carregar(r){for(const u of[r.slug+'/grade.json',BASE+r.slug+'/gra
  // rascunho salvo sozinho volta por cima, marcado como rascunho
  try{const d=localStorage.getItem('acad-rascunho-'+r.slug);
   if(d&&d!==JSON.stringify(r.grade)){r.grade=JSON.parse(d);r.rascunho=true;
+   if(r.grade.radio)r.grade.radio=nomePro(r.grade.radio)+' — TESTE';
    log('Rascunho salvo de '+r.nome+' restaurado ('+r.grade.blocos.length+' blocos).','info');}}catch(e){}}
 async function inicio(){try{const c=JSON.parse(localStorage.getItem('acad-cadastro')||'null');
-  if(c&&c.length)academias=c.map(a=>Object.assign(a,{grade:null,rascunho:false,historico:[]}));}catch(e){}
+  if(c&&c.length)academias=c.map(a=>Object.assign(a,{nome:nomePro(a.nome),grade:null,rascunho:false,historico:[]}));}catch(e){}
  for(const r of academias)await carregar(r);
  log('Painel aberto: '+academias.length+' academia(s) de teste.','ok');telaLista();}
 function cardH(n,titulo,sub,tag){return '<div class="card-h"><div class="n">'+n+'</div><div><h2>'+titulo+'</h2><small>'+sub+'</small></div>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'}
@@ -219,9 +235,10 @@ function telaLista(){atual=null;clearInterval(timerRegua);
 function cadastrar(){const n=document.getElementById('n-nome').value.trim();
  if(!n)return toast('Escreve o nome da academia.','warn');
  const cor=document.getElementById('n-cor').value,stream=document.getElementById('n-stream').value.trim();
- const r={slug:n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'-pro',nome:n+' Pro',cor:cor,stream:stream,
+ const nome=nomePro(n);
+ const r={slug:slugPro(nome),nome:nome,cor:cor,stream:stream,
   pasta:document.getElementById('n-pasta').value.trim(),
-  grade:{radio:n+' Pro — TESTE',stream:stream,cor:cor,blocos:[],diasFechados:[]},rascunho:true,historico:[]};
+  grade:{radio:nome+' — TESTE',stream:stream,cor:cor,blocos:[],diasFechados:[]},rascunho:true,historico:[]};
  academias.push(r);salvarRascunho(r);log('Academia cadastrada no teste: '+r.nome,'ok');
  telaLista();toast('Academia '+esc(r.nome)+' cadastrada no teste.','ok');}
 function irBackup(){const el=document.getElementById('card-backup');
@@ -355,7 +372,9 @@ function selecionar(j,on){on?selecionados.add(j):selecionados.delete(j);atualiza
  document.getElementById('lista').innerHTML=listaHtml(academias[atual].grade);}
 function mexer(rotulo){const r=academias[atual];r.rascunho=true;salvarRascunho(r);
  if(rotulo)log(rotulo+' Rascunho salvo sozinho.','info');abrir(atual);}
-function editarAcademia(campo,valor){const r=academias[atual];r[campo]=valor;
+function editarAcademia(campo,valor){const r=academias[atual];
+ if(campo==='nome'){valor=nomePro(valor);r.grade.radio=valor+' — TESTE';}
+ r[campo]=valor;
  if(campo==='stream')r.grade.stream=valor;if(campo==='cor')r.grade.cor=valor;
  r.rascunho=true;salvarRascunho(r);log('Cadastro atualizado: '+campo+'.','info');abrir(atual);}
 function editarHora(j,hora){const r=academias[atual],b=r.grade.blocos[j];const antes=b.hora;
@@ -367,6 +386,8 @@ function editarHora(j,hora){const r=academias[atual],b=r.grade.blocos[j];const a
  r.grade.blocos.sort((a,b2)=>a.hora.localeCompare(b2.hora));selecionados.clear();
  mexer('Hora de "'+b.nome+'" alterada para '+hora+'.');toast('Hora alterada no rascunho.','ok');}
 function editarCampo(j,campo,valor){const r=academias[atual],b=r.grade.blocos[j];const antes=b[campo];
+ if(!valor.trim()){abrir(atual);
+  return toast(campo==='url'?'⚠️ Endereço vazio não salva: cola o endereço do MP3 de "'+esc(b.nome)+'" ou apaga o bloco.':'⚠️ Nome vazio não salva: escreve o nome da inserção.','bad');}
  snapshot('editar '+campo+' de "'+b.nome+'"');b[campo]=valor.trim();
  const v=validar(r.grade);
  if(v.erros.length){b[campo]=antes;desfazerPilha.pop();abrir(atual);
@@ -382,17 +403,27 @@ function apagarSelecionados(){const r=academias[atual];const n=selecionados.size
  mexer(n+' inserções apagadas.');
  toast(n+' inserções apagadas.','warn',{rotulo:'Desfazer',fn:desfazer});}
 function duplicar(j){const r=academias[atual],b=r.grade.blocos[j];
- snapshot('duplicar "'+b.nome+'"');r.grade.blocos.push(JSON.parse(JSON.stringify(b)));
+ if(!String(b.url||'').trim())return toast('⚠️ Não dupliquei: "'+esc(b.nome)+'" está sem endereço do MP3. Cola o endereço primeiro.','bad');
+ if(!confirm('Duplicar "'+b.nome+'" das '+b.hora+'?\n\nA cópia entra marcada como "(cópia)" na mesma hora — depois muda a hora ou o nome dela. Bloco idêntico (mesmo nome e mesma hora) o painel barra.'))return;
+ const copia=JSON.parse(JSON.stringify(b));copia.nome=b.nome.replace(/\s*\(cópia\)$/i,'')+' (cópia)';
+ snapshot('duplicar "'+b.nome+'"');r.grade.blocos.push(copia);
  const v=validar(r.grade);
  if(v.erros.length){r.grade.blocos.pop();desfazerPilha.pop();
   log('Duplicar barrado: '+v.erros[0],'bad');
-  return toast(esc(v.erros.join('<br>'))+'<br><b>Aviso de hora única não se duplica.</b>','bad');}
+  return toast(esc(v.erros.join('<br>'))+'<br><b>Não criei cópia idêntica.</b>','bad');}
  r.grade.blocos.sort((a,b2)=>a.hora.localeCompare(b2.hora));selecionados.clear();
- mexer('Duplicada "'+b.nome+'" ('+b.hora+').');toast('Duplicada "'+esc(b.nome)+'".','ok');}
+ mexer('Duplicada "'+b.nome+'" ('+b.hora+') como cópia marcada.');
+ toast('Cópia criada: "'+esc(copia.nome)+'" às '+esc(copia.hora)+'. Agora muda a hora ou o nome dela.','ok');}
 function adicionar(){const hora=document.getElementById('a-hora').value,
  nome=document.getElementById('a-nome').value.trim(),url=document.getElementById('a-url').value.trim();
  if(!nome)return toast('Escreve o nome da inserção.','warn');
- const r=academias[atual];snapshot('adicionar "'+nome+'"');
+ if(!hora)return toast('Escolhe a hora da inserção.','warn');
+ if(!url){document.getElementById('a-url').focus();
+  return toast('⚠️ Falta o endereço do MP3 de "'+esc(nome)+'". Sem endereço o bloco não entra na grade — cola o endereço e tenta de novo.','bad');}
+ const r=academias[atual];
+ if(r.grade.blocos.some(b=>chaveBloco(b)===chaveBloco({nome:nome,hora:hora})))
+  return toast('⚠️ Já existe "'+esc(nome)+'" às '+esc(hora)+'. Bloco duplicado (mesmo nome e mesma hora) não entra — muda a hora ou o nome.','bad');
+ snapshot('adicionar "'+nome+'"');
  r.grade.blocos.push({nome:nome,hora:hora,url:url});
  const v=validar(r.grade);
  if(v.erros.length){r.grade.blocos.pop();desfazerPilha.pop();
@@ -428,8 +459,6 @@ function diagnosticar(){const r=academias[atual],g=r.grade,v=validar(g);
   +g.blocos.filter(b=>tipo(b)==='aviso sazonal').length+' sazonais, '
   +v.erros.length+' erro(s), '+v.avisos.length+' aviso(s).',v.erros.length?'bad':'ok');
  v.erros.forEach(e=>log(e,'bad'));v.avisos.forEach(a=>log(a,'warn'));
- const semUrl=g.blocos.filter(b=>!b.url).length;
- if(semUrl)log(semUrl+' bloco(s) sem endereço de MP3.','warn');
  toast(v.erros.length?'Conferência achou '+v.erros.length+' erro(s) — vê o registro.':'✅ Conferência limpa: '+g.blocos.length+' blocos, avisos únicos no lugar.',
   v.erros.length?'bad':'ok');abrir(atual);}
 function simularQueda(){const f=document.getElementById('player-frame');
@@ -437,11 +466,14 @@ function simularQueda(){const f=document.getElementById('player-frame');
  if(f)f.src=f.src;
  setTimeout(()=>log('Player de teste recarregado. Na academia, confere se voltou a tocar.','ok'),1200);
  toast('⚡ Queda simulada: player recarregando.','warn');}
-function baixar(i){const r=academias[i];const a=document.createElement('a');
+function baixar(i){const r=academias[i];const v=validar(r.grade);
+ if(v.erros.length)return toast('Não baixei o backup:<br>'+esc(v.erros.join('<br>'))+'<br><b>Corrige ou apaga o bloco e tenta de novo.</b>','bad');
+ const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(r.grade,null,1)],{type:'application/json'}));
  a.download=r.slug+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();
  log('Backup baixado: '+a.download,'ok');toast('Backup baixado: '+esc(a.download),'ok');}
-function copiarJson(){const r=academias[atual];
+function copiarJson(){const r=academias[atual];const v=validar(r.grade);
+ if(v.erros.length)return toast('Não copiei o JSON:<br>'+esc(v.erros.join('<br>')),'bad');
  navigator.clipboard.writeText(JSON.stringify(r.grade,null,1))
  .then(()=>toast('JSON copiado.','ok')).catch(()=>toast('Não consegui copiar — usa o baixar backup.','warn'));}
 function importarArquivo(f){if(!f||atual==null)return;const r=academias[atual];
