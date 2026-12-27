@@ -154,15 +154,33 @@ function toast(t,tipo,acao){const d=document.createElement('div');d.className='t
 function log(t,tipo){logs.unshift({hora:new Date().toLocaleTimeString('pt-BR'),t:t,tipo:tipo||''});logs=logs.slice(0,80);
  const el=document.getElementById('log');if(el)el.innerHTML=logsHtml();}
 function logsHtml(){return logs.length?logs.map(l=>'<p class="'+l.tipo+'"><span>'+l.hora+'</span>'+esc(l.t)+'</p>').join(''):'<p><span>--:--:--</span>Nenhum registro ainda.</p>'}
-function tipo(b){const n=(b.nome||'').toUpperCase();
- if(UNICOS[b.hora]&&/ENCERR|MINUTOS/.test(n))return'🕐 aviso de hora única';
+function tipo(b){const n=String((b&&b.nome)||'').toUpperCase();
+ if(b&&UNICOS[b.hora]&&/ENCERR|MINUTOS/.test(n))return'🕐 aviso de hora única';
  if(/HORA CERTA/.test(n))return'hora certa';
  if(/VINHETA/.test(n))return'vinheta curta';
  if(/GUARDAR BARRAS/.test(n))return'guardar barras/anilhas';
  if(/REVEILLON|NATAL/.test(n))return'aviso sazonal';
  return'inserção';}
-function turno(hora){const h=parseInt((hora||'00').slice(0,2),10);
- if(h<5)return'madrugada';if(h<12)return'manha';if(h<18)return'tarde';return'noite';}
+function turno(hora){const hh=parseInt(String(hora||'').slice(0,2),10);
+ if(isNaN(hh))return'';if(hh<5)return'madrugada';if(hh<12)return'manha';if(hh<18)return'tarde';return'noite';}
+function horaValida(hora){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(hora||''));}
+// Rascunho antigo/quebrado nunca trava a tela: normaliza a grade ao entrar
+function normalizarGrade(g,r){if(!g||typeof g!=='object'||Array.isArray(g))g={};
+ if(!Array.isArray(g.blocos))g.blocos=[];
+ g.blocos=g.blocos.map(b=>{if(!b||typeof b!=='object'||Array.isArray(b))b={nome:String(b==null?'':b)};
+  b.nome=b.nome==null?'':String(b.nome);b.hora=b.hora==null?'':String(b.hora).trim();
+  b.url=b.url==null?'':String(b.url);return b;});
+ if(!Array.isArray(g.diasFechados))g.diasFechados=g.diasFechados?[String(g.diasFechados)]:[];
+ g.diasFechados=g.diasFechados.map(String);
+ if(g.sazonal&&typeof g.sazonal!=='object')g.sazonal=null;
+ if(r){g.radio=g.radio?String(g.radio):r.nome+' — TESTE';
+  g.stream=g.stream?String(g.stream):r.stream;g.cor=g.cor?String(g.cor):r.cor;}
+ return g;}
+function normalizarAcademia(r){r=r&&typeof r==='object'?r:{};
+ r.nome=nomePro(r.nome||'Academia');r.slug=r.slug?String(r.slug):slugPro(r.nome);
+ r.cor=r.cor?String(r.cor):'#1e90ff';r.stream=r.stream?String(r.stream):'';
+ r.pasta=r.pasta?String(r.pasta):'';if(!Array.isArray(r.historico))r.historico=[];
+ r.grade=normalizarGrade(r.grade,r);return r;}
 function nomePro(n){let nome=String(n||'').trim().replace(/\s+/g,' ');
  nome=nome.replace(/(\s*[—-]\s*TESTE)+$/i,'').trim();
  while(/\bPro(\s+Pro)+$/i.test(nome))nome=nome.replace(/\s+Pro$/i,'');
@@ -172,25 +190,25 @@ function nomePro(n){let nome=String(n||'').trim().replace(/\s+/g,' ');
 function slugPro(nome){const base=nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
  return /(^|-)pro(-|$)/.test(base)?base:base+'-pro';}
 function chaveBloco(b){return String(b.nome||'').trim().toLowerCase().replace(/\s+/g,' ')+'|'+String(b.hora||'').trim();}
-function validar(grade){const erros=[],avisos=[];const vistos={};const chaves={};
- (grade.blocos||[]).forEach(b=>{const t=tipo(b);
+function validar(grade){grade=normalizarGrade(grade);const erros=[],avisos=[];const vistos={};const chaves={};
+ grade.blocos.forEach(b=>{const t=tipo(b);
   if(!String(b.nome||'').trim())erros.push('Bloco das '+(b.hora||'?')+' está sem nome — escreve o nome da inserção.');
-  if(!/^\d{2}:\d{2}$/.test(b.hora||''))erros.push('"'+(b.nome||'Bloco')+'" está sem hora válida.');
+  if(!horaValida(b.hora))erros.push('"'+(b.nome||'Bloco')+'" está sem hora válida ('+(b.hora||'vazia')+') — corrige a hora dele.');
   if(!String(b.url||'').trim())erros.push('"'+(b.nome||'Bloco')+'" ('+(b.hora||'?')+') está SEM endereço do MP3 — cola o endereço ou apaga o bloco; sem endereço ele não toca.');
   const chave=chaveBloco(b);if(!chaves[chave])chaves[chave]={nome:b.nome,hora:b.hora,n:0};chaves[chave].n++;
   if(t.includes('única')){vistos[b.nome]=(vistos[b.nome]||0)+1;
    if(!UNICOS[b.hora])erros.push('🕐 Aviso de hora única "'+b.nome+'" está às '+b.hora+' — ele só pode tocar na hora dele, nunca de dia!');}
-  Object.keys(UNICOS).forEach(h=>{if((b.nome||'').startsWith(h)&&b.hora!==h)
+  Object.keys(UNICOS).forEach(h=>{if(String(b.nome||'').startsWith(h)&&b.hora!==h)
    erros.push('🕐 "'+b.nome+'" foi copiado para as '+b.hora+' — aviso de hora única não se espalha pelo dia!')});
   if(b.url&&/[?&](token|senha|password|access|auth|key)=/i.test(b.url))
    avisos.push('⚠️ "'+b.nome+'" tem código de acesso no endereço — a grade fica pública no GitHub, esse código fica exposto.');});
  Object.keys(vistos).forEach(n=>{if(vistos[n]>1)erros.push('🕐 "'+n+'" aparece '+vistos[n]+' vezes — aviso único é uma vez só.')});
  Object.values(chaves).forEach(c=>{if(c.n>1)
   erros.push('Bloco duplicado: "'+c.nome+'" aparece '+c.n+' vezes às '+c.hora+' — muda a hora/nome de um deles ou apaga a cópia.');});
- const saz=(grade.blocos||[]).filter(b=>tipo(b)==='aviso sazonal').length;
+ const saz=grade.blocos.filter(b=>tipo(b)==='aviso sazonal').length;
  if(saz&&grade.sazonal){const hoje=new Date().toISOString().slice(0,10);
   if(grade.sazonal.fim&&hoje>grade.sazonal.fim)avisos.push('Aviso sazonal venceu em '+grade.sazonal.fim+' e ainda está na grade ('+saz+'x) — hora de tirar.');
-  if((grade.diasFechados||[]).includes(hoje))avisos.push('Hoje é dia fechado: aviso sazonal NÃO toca (regra do Fernando).');}
+  if(grade.diasFechados.includes(hoje))avisos.push('Hoje é dia fechado: aviso sazonal NÃO toca (regra do Fernando).');}
  return{erros,avisos};}
 // Rascunho salvando sozinho no navegador (backup JSON continua sendo a cópia de verdade)
 function salvarRascunho(r){try{localStorage.setItem('acad-rascunho-'+r.slug,JSON.stringify(r.grade));
@@ -199,25 +217,27 @@ function salvarRascunho(r){try{localStorage.setItem('acad-rascunho-'+r.slug,JSON
 function snapshot(rotulo){if(atual==null)return;const r=academias[atual];
  desfazerPilha.push({rotulo:rotulo,grade:JSON.stringify(r.grade)});desfazerPilha=desfazerPilha.slice(-30);}
 function desfazer(){const u=desfazerPilha.pop();if(!u||atual==null)return toast('Nada pra desfazer.','warn');
- const r=academias[atual];r.grade=JSON.parse(u.grade);r.rascunho=true;salvarRascunho(r);
+ const r=academias[atual];r.grade=normalizarGrade(JSON.parse(u.grade),r);r.rascunho=true;salvarRascunho(r);
  log('Desfeito: '+u.rotulo,'warn');abrir(atual);toast('Desfeito: '+esc(u.rotulo),'ok');}
 async function carregar(r){for(const u of[r.slug+'/grade.json',BASE+r.slug+'/grade.json']){
-  try{const x=await fetch(u+'?t='+Date.now());if(x.ok){r.grade=await x.json();break}}catch(e){}}
+  try{const x=await fetch(u+'?t='+Date.now());if(x.ok){r.grade=normalizarGrade(await x.json(),r);break}}catch(e){}}
  if(!r.grade){r.grade={radio:r.nome+' — TESTE',stream:r.stream,cor:r.cor,blocos:[],diasFechados:[]};
   log('Grade de '+r.nome+' não carregou; comecei vazia no teste.','warn');}
  // rascunho salvo sozinho volta por cima, marcado como rascunho
  try{const d=localStorage.getItem('acad-rascunho-'+r.slug);
-  if(d&&d!==JSON.stringify(r.grade)){r.grade=JSON.parse(d);r.rascunho=true;
+  if(d&&d!==JSON.stringify(r.grade)){r.grade=normalizarGrade(JSON.parse(d),r);r.rascunho=true;
    if(r.grade.radio)r.grade.radio=nomePro(r.grade.radio)+' — TESTE';
-   log('Rascunho salvo de '+r.nome+' restaurado ('+r.grade.blocos.length+' blocos).','info');}}catch(e){}}
+   log('Rascunho salvo de '+r.nome+' restaurado ('+r.grade.blocos.length+' blocos).','info');}}catch(e){log('Rascunho de '+r.nome+' estava quebrado e foi ignorado.','warn');}
+ normalizarAcademia(r);}
 async function inicio(){try{const c=JSON.parse(localStorage.getItem('acad-cadastro')||'null');
-  if(c&&c.length)academias=c.map(a=>Object.assign(a,{nome:nomePro(a.nome),grade:null,rascunho:false,historico:[]}));}catch(e){}
+  if(Array.isArray(c)&&c.length)academias=c.map(a=>Object.assign(a&&typeof a==='object'?a:{},{grade:null,rascunho:false,historico:[]}));}catch(e){}
+ academias=academias.map(normalizarAcademia);
  for(const r of academias)await carregar(r);
  log('Painel aberto: '+academias.length+' academia(s) de teste.','ok');telaLista();}
 function cardH(n,titulo,sub,tag){return '<div class="card-h"><div class="n">'+n+'</div><div><h2>'+titulo+'</h2><small>'+sub+'</small></div>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'}
 function telaLista(){atual=null;clearInterval(timerRegua);
  let h='<div class="card">'+cardH(1,'Minhas academias','cópias de teste — nada no ar é tocado',academias.length+' academia(s)');
- academias.forEach((r,i)=>{const n=r.grade?r.grade.blocos.length:0;const v=r.grade?validar(r.grade):{erros:[]};
+ academias.forEach((r0,i)=>{const r=normalizarAcademia(r0);academias[i]=r;const n=r.grade.blocos.length;const v=validar(r.grade);
   h+='<div class="acad" style="border-left:6px solid '+esc(r.cor)+'"><b>'+esc(r.nome)+'</b> — '+n+' blocos de inserção '
    +(v.erros.length?'<span class="erro">• '+v.erros.length+' erro(s) pra corrigir</span>':r.rascunho?'<span class="aviso">• rascunho esperando publicar</span>':'<span class="ok">• conferida</span>')
    +'<small>Stream: '+esc(r.stream)+'<br>Pasta GitHub: '+esc(r.pasta)+'</small>'
@@ -243,26 +263,26 @@ function cadastrar(){const n=document.getElementById('n-nome').value.trim();
  telaLista();toast('Academia '+esc(r.nome)+' cadastrada no teste.','ok');}
 function irBackup(){const el=document.getElementById('card-backup');
  if(el)el.scrollIntoView({behavior:'smooth'});else toast('Abre uma academia primeiro — o backup fica no cartão 7.','warn');}
-function proximoBloco(g){const agora=new Date();const min=agora.getHours()*60+agora.getMinutes();
- const ordenados=[...g.blocos].sort((a,b)=>a.hora.localeCompare(b.hora));
- for(const b of ordenados){const[h,m]=b.hora.split(':').map(Number);
-  if(h*60+m>min)return{bloco:b,amanha:false};}
+function proximoBloco(g){g=normalizarGrade(g);const agora=new Date();const min=agora.getHours()*60+agora.getMinutes();
+ const ordenados=g.blocos.filter(b=>horaValida(b.hora)).sort((a,b)=>a.hora.localeCompare(b.hora));
+ for(const b of ordenados){const[hh,mm]=b.hora.split(':').map(Number);
+  if(hh*60+mm>min)return{bloco:b,amanha:false};}
  return ordenados.length?{bloco:ordenados[0],amanha:true}:null;}
-function contagem(b,amanha){const agora=new Date();const[h,m]=b.hora.split(':').map(Number);
- const alvo=new Date(agora);alvo.setHours(h,m,0,0);if(amanha)alvo.setDate(alvo.getDate()+1);
+function contagem(b,amanha){const agora=new Date();const[horaAlvo,minAlvo]=String(b.hora||'00:00').split(':').map(Number);
+ const alvo=new Date(agora);alvo.setHours(horaAlvo||0,minAlvo||0,0,0);if(amanha)alvo.setDate(alvo.getDate()+1);
  let s=Math.max(0,Math.floor((alvo-agora)/1000));
  const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
  return(hh?hh+'h ':'')+String(mm).padStart(2,'0')+'min '+String(ss).padStart(2,'0')+'s';}
-function reguaHtml(g){const agora=new Date();const frac=(agora.getHours()*60+agora.getMinutes())/1440*100;
+function reguaHtml(g){g=normalizarGrade(g);const agora=new Date();const frac=(agora.getHours()*60+agora.getMinutes())/1440*100;
  let h='<div class="agenda">';
  for(let hh=0;hh<=24;hh+=3){h+='<div class="mk" style="left:'+(hh/24*100)+'%"></div>'
   +'<div class="ht" style="left:'+(hh/24*100)+'%">'+String(hh).padStart(2,'0')+'h</div>';}
  const porHora={};g.blocos.forEach(b=>{porHora[b.hora]=(porHora[b.hora]||0)+1});
  const vistos={};
- g.blocos.forEach(b=>{const[h,m]=b.hora.split(':').map(Number);const left=(h*60+m)/1440*100;
+ g.blocos.filter(b=>horaValida(b.hora)).forEach(b=>{const[hh,mm]=b.hora.split(':').map(Number);const left=(hh*60+mm)/1440*100;
   const idx=vistos[b.hora]=(vistos[b.hora]||0)+1;const top=6+((idx-1)%3)*15;
   const t=tipo(b);const cls=t.includes('única')?'unico':t==='aviso sazonal'?'saz':'';
-  const passou=(h*60+m)<(agora.getHours()*60+agora.getMinutes());
+  const passou=(hh*60+mm)<(agora.getHours()*60+agora.getMinutes());
   h+='<button class="pt '+cls+(passou?' passou':'')+'" style="left:'+left+'%;top:'+top+'px" title="'+esc(b.hora+' — '+b.nome)+'" onclick="irParaHora(\''+b.hora+'\')"></button>';});
  h+='<div class="now" id="agulha" style="left:'+frac+'%"></div></div>';
  const p=proximoBloco(g);
@@ -276,10 +296,10 @@ function atualizarRegua(){if(atual==null)return;const g=academias[atual].grade;
  const agora=new Date();ag.style.left=((agora.getHours()*60+agora.getMinutes())/1440*100)+'%';
  const p=proximoBloco(g);
  if(p)px.innerHTML='PRÓXIMO BLOCO <b>'+esc(p.bloco.hora+' — '+p.bloco.nome)+(p.amanha?' (amanhã)':'')+'</b><span class="cd">em '+contagem(p.bloco,p.amanha)+'</span>';}
-function listaHtml(g){let itens=g.blocos.map((b,j)=>({b:b,j:j}));
+function listaHtml(g){g=normalizarGrade(g);let itens=g.blocos.map((b,j)=>({b:b,j:j}));
  if(filtro!=='todos')itens=itens.filter(x=>turno(x.b.hora)===filtro);
  if(busca)itens=itens.filter(x=>(x.b.nome+' '+x.b.hora+' '+tipo(x.b)).toLowerCase().includes(busca.toLowerCase()));
- itens.sort((a,b)=>ordem==='nome'?a.b.nome.localeCompare(b.b.nome):a.b.hora.localeCompare(b.b.hora)||a.j-b.j);
+ itens.sort((a,b)=>ordem==='nome'?String(a.b.nome).localeCompare(String(b.b.nome)):(horaValida(a.b.hora)?a.b.hora:'99:99').localeCompare(horaValida(b.b.hora)?b.b.hora:'99:99')||a.j-b.j);
  if(!itens.length)return '<div class="vazio">Nenhuma inserção com esse filtro.<br>Limpa a busca ou troca o turno.</div>';
  return itens.map(x=>{const b=x.b,t=tipo(b);
   return '<div class="spot'+(selecionados.has(x.j)?' sel':'')+'">'
@@ -287,11 +307,21 @@ function listaHtml(g){let itens=g.blocos.map((b,j)=>({b:b,j:j}));
   +'<input class="h" type="time" value="'+esc(b.hora)+'" onchange="editarHora('+x.j+',this.value)" title="Hora">'
   +'<div class="meta"><input value="'+esc(b.nome)+'" onchange="editarCampo('+x.j+',\'nome\',this.value)" title="Nome">'
   +'<input class="u" value="'+esc(b.url||'')+'" placeholder="Endereço do MP3" onchange="editarCampo('+x.j+',\'url\',this.value)" title="Endereço do MP3">'
-  +'<span class="tipo'+(t.includes('única')?' unico':'')+'">'+esc(t)+'</span></div>'
+  +'<span class="tipo'+(t.includes('única')?' unico':'')+'">'+esc(t)+'</span>'
+  +(!String(b.url||'').trim()?'<span class="tipo unico">⚠️ sem endereço</span>':'')
+  +(!horaValida(b.hora)?'<span class="tipo unico">⚠️ hora inválida</span>':'')
+  +(!String(b.nome||'').trim()?'<span class="tipo unico">⚠️ sem nome</span>':'')+'</div>'
   +'<div class="acts"><button class="mini" title="Testar agora" onclick="testarBloco('+x.j+')">▶</button>'
   +'<button class="mini" title="Duplicar" onclick="duplicar('+x.j+')">⧉</button>'
   +'<button class="mini d" title="Apagar" onclick="apagar('+x.j+')">🗑</button></div></div>';}).join('');}
-function abrir(i){atual=i;const r=academias[i],g=r.grade;const v=validar(g);
+function abrir(i){atual=i;try{abrirGrade(i);}catch(e){
+  log('Erro ao abrir a grade: '+(e&&e.message||e),'bad');
+  const r=normalizarAcademia(academias[i]||{});academias[i]=r;const v=validar(r.grade);
+  document.getElementById('tela').innerHTML='<button class="btn" onclick="telaLista()">← Minhas academias</button>'
+   +'<div class="card" style="margin-top:14px">'+cardH('!',esc(r.nome),'a grade abriu em modo seguro — corrige os erros abaixo',r.grade.blocos.length+' blocos')
+   +(v.erros.length?v.erros.map(x=>'<p class="erro">'+esc(x)+'</p>').join(''):'<p class="aviso">Algo travou na tela completa, mas a lista abaixo está aqui.</p>')
+   +'<div class="spots" id="lista">'+listaHtml(r.grade)+'</div></div>';}}
+function abrirGrade(i){const r=normalizarAcademia(academias[i]);academias[i]=r;const g=r.grade;const v=validar(g);
  document.documentElement.style.setProperty('--acc',r.cor);
  let h='<button class="btn" onclick="telaLista()">← Minhas academias</button> '
   +'<button class="btn btn-ambar" onclick="desfazer()" '+(desfazerPilha.length?'':'disabled style="opacity:.45"')+'>↩ Desfazer</button>';
@@ -383,7 +413,7 @@ function editarHora(j,hora){const r=academias[atual],b=r.grade.blocos[j];const a
  if(v.erros.length){b.hora=antes;desfazerPilha.pop();
   log('Mudança barrada: '+v.erros[0],'bad');abrir(atual);
   return toast(esc(v.erros.join('<br>'))+'<br><b>Não deixei mudar.</b>','bad');}
- r.grade.blocos.sort((a,b2)=>a.hora.localeCompare(b2.hora));selecionados.clear();
+ r.grade.blocos.sort((a,b2)=>(horaValida(a.hora)?a.hora:'99:99').localeCompare(horaValida(b2.hora)?b2.hora:'99:99'));selecionados.clear();
  mexer('Hora de "'+b.nome+'" alterada para '+hora+'.');toast('Hora alterada no rascunho.','ok');}
 function editarCampo(j,campo,valor){const r=academias[atual],b=r.grade.blocos[j];const antes=b[campo];
  if(!valor.trim()){abrir(atual);
@@ -411,7 +441,7 @@ function duplicar(j){const r=academias[atual],b=r.grade.blocos[j];
  if(v.erros.length){r.grade.blocos.pop();desfazerPilha.pop();
   log('Duplicar barrado: '+v.erros[0],'bad');
   return toast(esc(v.erros.join('<br>'))+'<br><b>Não criei cópia idêntica.</b>','bad');}
- r.grade.blocos.sort((a,b2)=>a.hora.localeCompare(b2.hora));selecionados.clear();
+ r.grade.blocos.sort((a,b2)=>(horaValida(a.hora)?a.hora:'99:99').localeCompare(horaValida(b2.hora)?b2.hora:'99:99'));selecionados.clear();
  mexer('Duplicada "'+b.nome+'" ('+b.hora+') como cópia marcada.');
  toast('Cópia criada: "'+esc(copia.nome)+'" às '+esc(copia.hora)+'. Agora muda a hora ou o nome dela.','ok');}
 function adicionar(){const hora=document.getElementById('a-hora').value,
@@ -428,7 +458,7 @@ function adicionar(){const hora=document.getElementById('a-hora').value,
  const v=validar(r.grade);
  if(v.erros.length){r.grade.blocos.pop();desfazerPilha.pop();
   return toast(esc(v.erros.join('<br>')),'bad');}
- r.grade.blocos.sort((a,b)=>a.hora.localeCompare(b.hora));selecionados.clear();
+ r.grade.blocos.sort((a,b)=>(horaValida(a.hora)?a.hora:'99:99').localeCompare(horaValida(b.hora)?b.hora:'99:99'));selecionados.clear();
  mexer('Inserção "'+nome+'" adicionada às '+hora+'.');toast('Inserção adicionada ao rascunho.','ok');}
 function salvarSazonal(){const g=academias[atual].grade;snapshot('salvar aviso sazonal');
  g.sazonal={nome:document.getElementById('saz-nome').value.trim(),
@@ -498,10 +528,10 @@ function importarArquivo(f){if(!f||atual==null)return;const r=academias[atual];
 function fecharModal(){document.getElementById('modal-bg').classList.remove('on');impPendente=null;}
 function confirmarImportacao(modo){if(!impPendente)return;const r=academias[atual],g=impPendente.grade;
  snapshot('importar backup ('+modo+')');
- if(modo==='substituir'){r.grade=g;}
+ if(modo==='substituir'){r.grade=normalizarGrade(g,r);}
  else{const novos=g.blocos.filter(b=>!r.grade.blocos.some(x=>x.nome===b.nome&&x.hora===b.hora&&x.url===b.url));
   r.grade.blocos=r.grade.blocos.concat(novos);
-  r.grade.blocos.sort((a,b)=>a.hora.localeCompare(b.hora));}
+  r.grade.blocos.sort((a,b)=>(horaValida(a.hora)?a.hora:'99:99').localeCompare(horaValida(b.hora)?b.hora:'99:99'));}
  const v=validar(r.grade);
  if(v.erros.length){desfazer();fecharModal();
   return toast('Importação barrada:<br>'+esc(v.erros.join('<br>')),'bad');}
@@ -528,7 +558,7 @@ function publicar(i){const r=academias[i];const v=validar(r.grade);
  toast('🚀 Publicado e conferido (teste local) às '+new Date().toLocaleTimeString('pt-BR')+': '+relido.blocos.length+' blocos.','ok',
   r.historico.length?{rotulo:'Voltar',fn:()=>voltar(i)}:null);}
 function voltar(i){const r=academias[i];const ant=r.historico.pop();if(!ant)return;
- r.grade=JSON.parse(ant);localStorage.setItem('acad-'+r.slug,ant);
+ r.grade=normalizarGrade(JSON.parse(ant),r);localStorage.setItem('acad-'+r.slug,ant);
  r.rascunho=false;salvarRascunho(r);
  log('Voltou para a grade anterior de '+r.nome+' ('+r.grade.blocos.length+' blocos).','warn');
  if(atual===i)abrir(i);else telaLista();
