@@ -1,0 +1,55 @@
+AGENDADOR PRO INTERVALO — PAINEL+PLAYER DE TESTE — 27/12/2026
+Nada no ar foi tocado: rádios, grades, players e blogs atuais intocados.
+
+O MODELO (terceiro tipo de rádio indoor)
+- Inserções por INTERVALO de tempo estipulado (ex.: a cada 15 min),
+  não por hora marcada nem por programa.
+- A cada inserção, o player ALTERNA DE STREAM: cada stream cadastrado
+  é um estilo musical diferente, e o rodízio dá a variedade conforme
+  o cliente (ex.: sertanejo → forró → MPB → volta ao sertanejo).
+- Na troca: fade out do stream, toca a(s) inserção(ões) na ordem e
+  volta com fade in já no PRÓXIMO stream, entrando sob a cauda da
+  última inserção (mixagem, sem buraco) — mesma lógica de fade/resume
+  do player Power House v3.6. No iPhone: play imediato no clique,
+  stream pausa na inserção, áudio desbloqueado no gesto.
+
+EXEMPLO PRÉ-CARREGADO (pra ouvir a troca rápido)
+- Intervalo de TESTE: 2 minutos (no uso real, ajustar no painel).
+- 3 streams públicos já usados, sem senha no endereço:
+  Estilo 1 Treino (Power House, porta 7042),
+  Estilo 2 Loja (Lojão da Troca, porta 7030),
+  Estilo 3 Loja (Ponto da Construção, porta 7050).
+- 2 inserções de exemplo: MP3 públicos da Power House no GitHub
+  (vinheta + aviso guardar barras).
+- Janela 00:00–23:59 no teste; aviso de hora única desligado.
+- O player de teste mostra na tela o estilo tocando e a contagem pra
+  próxima inserção, pra conferir a troca sem adivinhar.
+
+ARQUIVOS (pasta painel-intervalo-teste/)
+- painel.html — cadastro da rádio (nome, cor), streams por estilo
+  (nome + endereço, ordem do rodízio com ↑↓, ligar/desligar, apagar,
+  adicionar), inserções (nome + endereço MP3, ordem, ligar/desligar),
+  intervalo em minutos, janela de funcionamento (início/fim, fora =
+  silêncio), aviso de hora única opcional 🕐, backup download/upload
+  JSON com prévia e confirmação, publicar com backup→confere→voltar.
+  Valida: stream/inserção ativa sem endereço, intervalo < 1 min,
+  aviso único ligado sem hora/endereço; avisa se endereço tiver
+  senha/código (JSON público no GitHub).
+- radio-intervalo-pro/grade.json + player.html (motor intervalo
+  v1.0-teste, cor âmbar #f59e0b, nome "Rádio Intervalo Pro — TESTE").
+
+PUBLICAR NO GITHUB (pasta nova de teste, sem tocar nas atuais)
+Subir a pasta inteira como painel-intervalo-teste/ no repo
+fernandofalesgomes/WEB-RADIO. Depois conferir:
+- https://fernandofalesgomes.github.io/WEB-RADIO/painel-intervalo-teste/painel.html
+- https://fernandofalesgomes.github.io/WEB-RADIO/painel-intervalo-teste/radio-intervalo-pro/player.html
+
+BLOG DE TESTE (webradiodetestecomercial.blogspot.com)
+Só no gadget visível:
+<iframe src="https://fernandofalesgomes.github.io/WEB-RADIO/painel-intervalo-teste/painel.html" style="width:100%;height:900px;border:0"></iframe>
+
+O QUE AINDA É SIMULADO
+O botão PUBLICAR grava e confere localmente (backup, gera, relê,
+compara, voltar). Enviar de verdade ao GitHub entra na etapa do motor
+Apps Script, com a chave guardada só no motor — nunca no HTML público.
+Nenhuma senha ou token neste pacote.

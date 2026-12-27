@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendador Pro Intervalo — TESTE</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;background:#0e1117;color:#e6edf3;margin:0;padding:16px}h1{font-size:20px}.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;margin:10px 0}button{background:#1f6feb;color:#fff;border:0;border-radius:8px;padding:9px 13px;margin:3px;cursor:pointer}button.sec{background:#30363d}button.perigo{background:#b62324}input,select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:7px;margin:2px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #21262d;padding:5px;text-align:left}.ok{color:#3fb950}.aviso{color:#f0b429}.erro{color:#ff7b72}.oculto{display:none}.badge{font-size:11px;border:1px solid #f0b429;color:#f0b429;border-radius:20px;padding:2px 8px}small{color:#9da7b3}</style></head>
+<body>
+<h1>Agendador Pro Intervalo <span class="badge">TESTE — não mexe em nada no ar</span></h1>
+<p>Rádio indoor por <b>intervalo</b>: a cada X minutos sai a inserção (fade out do stream, toca, volta com fade in) e o player <b>alterna pro próximo stream</b> do rodízio — cada stream é um estilo musical, pra dar variedade conforme o cliente.</p>
+<div id="tela"></div><div id="msg"></div>
+<script>
+const BASE='https://fernandofalesgomes.github.io/WEB-RADIO/painel-intervalo-teste/';
+let radios=[{slug:'radio-intervalo-pro',nome:'Rádio Intervalo Pro',cor:'#f59e0b',pasta:'painel-intervalo-teste/radio-intervalo-pro',grade:null,rascunho:false,historico:[]}];
+let atual=null;
+function msg(t,c){document.getElementById('msg').innerHTML='<p class="'+(c||'')+'">'+t+'</p>'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function resumo(g){if(!g)return'sem grade';
+ const st=(g.streams||[]).filter(s=>s.ativo!==false).length;
+ const ins=(g.insercoes||[]).filter(s=>s.ativo!==false).length;
+ return st+' estilos no rodízio · '+ins+' inserções · a cada '+(g.intervaloMin||15)+' min · janela '+((g.janela||{}).inicio||'00:00')+'–'+((g.janela||{}).fim||'23:59');}
+function validar(g){const erros=[],avisos=[];
+ if(!g||!Array.isArray(g.streams))return{erros:['Grade sem lista de streams.'],avisos};
+ const ativos=g.streams.filter(s=>s.ativo!==false&&s.url);
+ if(!ativos.length)erros.push('Nenhum stream ativo — a rádio fica muda.');
+ if(ativos.length===1)avisos.push('Só 1 stream ativo: não há alternância de estilo.');
+ g.streams.forEach((s,i)=>{if(!s.nome)avisos.push('Stream '+(i+1)+' sem nome de estilo.');
+  if(s.ativo!==false&&!s.url)erros.push('Stream "'+(s.nome||i+1)+'" ativo sem endereço.');});
+ (g.insercoes||[]).forEach((b,i)=>{if(b.ativo!==false&&!b.url)erros.push('Inserção "'+(b.nome||i+1)+'" ativa sem endereço do MP3.');});
+ if(!(g.insercoes||[]).some(b=>b.ativo!==false&&b.url))avisos.push('Nenhuma inserção ativa: toca só stream, sem troca por intervalo.');
+ const iv=Number(g.intervaloMin);
+ if(!iv||iv<1)erros.push('Intervalo precisa ser de pelo menos 1 minuto.');
+ if(iv>0&&iv<5)avisos.push('Intervalo de '+iv+' min é curto — bom pra teste, no ar o normal é 10–20 min.');
+ const j=g.janela||{};
+ if(j.inicio&&j.fim&&j.inicio===j.fim)erros.push('Janela com início igual ao fim.');
+ const au=g.avisoUnico||{};
+ if(au.ativo&&(!au.url||!au.hora))erros.push('🕐 Aviso de hora única ligado sem endereço ou sem hora.');
+ /* senha/código em endereço público = vazamento */
+ const todos=[...(g.streams||[]),...(g.insercoes||[]),au];
+ todos.forEach(x=>{const u=String(x.url||'');
+  if(/[?&](p|password|senha|token|key|auth)=/i.test(u))
+   avisos.push('⚠️ "'+(x.nome||'item')+'" tem código/senha no endereço — o JSON fica público no GitHub, qualquer um vê.');});
+ return{erros,avisos};}
+async function carregar(r){for(const u of[r.slug+'/grade.json',BASE+r.slug+'/grade.json']){
+ try{const x=await fetch(u+'?t='+Date.now());if(x.ok){r.grade=await x.json();return}}catch(e){}}
+ msg('Não consegui carregar a grade de '+r.nome,'aviso');}
+async function inicio(){for(const r of radios)await carregar(r);telaLista()}
+function telaLista(){atual=null;let h='<h2>Minhas rádios de intervalo (teste)</h2>';
+ radios.forEach((r,i)=>{h+='<div class="card" style="border-left:6px solid '+esc(r.cor)+'"><b>'+esc(r.nome)+'</b> — '+esc(resumo(r.grade))+' '
+  +(r.rascunho?'<span class="aviso">• rascunho esperando publicar</span>':'<span class="ok">• conferida</span>')
+  +'<br><small>Pasta GitHub: '+esc(r.pasta)+'</small>'
+  +'<br><button onclick="abrir('+i+')">Abrir cadastro</button><button class="sec" onclick="baixar('+i+')">Backup JSON (baixar)</button>'
+  +'<label><button class="sec" onclick="this.nextElementSibling.click()">Subir JSON</button><input type="file" accept=".json" class="oculto" onchange="subir('+i+',this)"></label>'
+  +'<button onclick="publicar('+i+')">Publicar</button>'
+  +'<button class="sec" onclick="window.open(\''+r.slug+'/player.html\',\'_blank\')">Player de teste</button></div>'});
+ h+='<div class="card"><b>Cadastrar rádio nova (teste)</b><br><input id="n-nome" placeholder="Nome da rádio"><input type="color" id="n-cor" value="#f59e0b"><input id="n-pasta" placeholder="Pasta no GitHub"><button onclick="cadastrar()">Salvar cadastro</button></div>';
+ document.getElementById('tela').innerHTML=h;}
+function cadastrar(){const n=document.getElementById('n-nome').value.trim();if(!n)return msg('Escreve o nome da rádio.','aviso');
+ const cor=document.getElementById('n-cor').value;
+ radios.push({slug:n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')+'-pro',nome:n+' Pro',cor:cor,
+  pasta:document.getElementById('n-pasta').value,
+  grade:{radio:n+' Pro — TESTE',cor:cor,mostrarNome:true,volume:1,fadeMs:1200,intervaloMin:15,
+   janela:{inicio:'06:00',fim:'22:00'},streams:[],insercoes:[],
+   avisoUnico:{nome:'',url:'',hora:'',ativo:false}},
+  rascunho:true,historico:[]});
+ telaLista();msg('Rádio '+esc(n)+' Pro cadastrada no teste. Abre o cadastro e põe os streams por estilo.','ok');}
+function tabelaItens(titulo,lista,tipoLista){
+ let h='<div class="card"><b>'+titulo+'</b><table><tr><th>Ordem</th><th>Nome</th><th>Endereço</th><th>Ligado</th><th></th></tr>';
+ lista.forEach((x,j)=>{h+='<tr><td>'+(j+1)+'</td>'
+  +'<td><input value="'+esc(x.nome)+'" size="26" onchange="editarItem(\''+tipoLista+'\','+j+',\'nome\',this.value)"></td>'
+  +'<td><input value="'+esc(x.url)+'" size="42" onchange="editarItem(\''+tipoLista+'\','+j+',\'url\',this.value)"></td>'
+  +'<td><input type="checkbox" '+(x.ativo!==false?'checked':'')+' onchange="editarItem(\''+tipoLista+'\','+j+',\'ativo\',this.checked)"></td>'
+  +'<td><button class="sec" onclick="mover(\''+tipoLista+'\','+j+',-1)">↑</button><button class="sec" onclick="mover(\''+tipoLista+'\','+j+',1)">↓</button>'
+  +'<button class="perigo" onclick="apagarItem(\''+tipoLista+'\','+j+')">apagar</button></td></tr>'});
+ h+='</table><input id="add-'+tipoLista+'-nome" placeholder="'+(tipoLista==='streams'?'Nome do estilo (ex.: Sertanejo)':'Nome da inserção')+'" size="26">'
+  +'<input id="add-'+tipoLista+'-url" placeholder="'+(tipoLista==='streams'?'Endereço do stream':'Endereço do MP3')+'" size="42">'
+  +'<button onclick="adicionarItem(\''+tipoLista+'\')">Adicionar</button></div>';
+ return h;}
+function abrir(i){atual=i;const r=radios[i],g=r.grade;if(!g)return msg('Grade não carregou.','erro');
+ const v=validar(g);const au=g.avisoUnico||{nome:'',url:'',hora:'',ativo:false};
+ let h='<button class="sec" onclick="telaLista()">← Voltar</button><h2>'+esc(r.nome)+' — '+esc(resumo(g))+'</h2>';
+ v.erros.forEach(e=>h+='<p class="erro">'+esc(e)+'</p>');
+ v.avisos.forEach(a=>h+='<p class="aviso">'+esc(a)+'</p>');
+ if(!v.erros.length)h+='<p class="ok">Conferência: rodízio, inserções, intervalo e janela válidos.</p>';
+ h+='<div class="card"><b>Rádio</b><br>Nome: <input id="r-nome" value="'+esc(g.radio||r.nome)+'" size="34"> Cor: <input type="color" id="r-cor" value="'+esc(g.cor||r.cor)+'">'
+  +'<br><b>Intervalo das inserções:</b> a cada <input type="number" id="r-intervalo" min="1" max="240" value="'+(g.intervaloMin||15)+'" style="width:64px"> minutos'
+  +'<br><b>Janela de funcionamento:</b> de <input type="time" id="r-inicio" value="'+esc((g.janela||{}).inicio||'06:00')+'"> até <input type="time" id="r-fim" value="'+esc((g.janela||{}).fim||'22:00')+'"> <small>(fora da janela, silêncio)</small>'
+  +'<br><button class="sec" onclick="salvarRadio()">Salvar rádio/intervalo/janela</button></div>';
+ h+=tabelaItens('Streams por estilo (ordem do rodízio — a cada inserção entra o próximo)',g.streams||[],'streams');
+ h+=tabelaItens('Inserções (tocam na ordem, a cada intervalo)',g.insercoes||[],'insercoes');
+ h+='<div class="card"><b>🕐 Aviso de hora única (opcional)</b> — toca uma vez no dia, na hora dele, e também alterna o stream.<br>'
+  +'<label><input type="checkbox" id="au-ativo" '+(au.ativo?'checked':'')+'> ligado</label> '
+  +'Hora: <input type="time" id="au-hora" value="'+esc(au.hora||'')+'"> '
+  +'Nome: <input id="au-nome" value="'+esc(au.nome||'')+'" size="26"> '
+  +'Endereço do MP3: <input id="au-url" value="'+esc(au.url||'')+'" size="38">'
+  +'<br><button class="sec" onclick="salvarAvisoUnico()">Salvar aviso único</button></div>';
+ document.getElementById('tela').innerHTML=h;}
+function mexer(){radios[atual].rascunho=true;abrir(atual)}
+function salvarRadio(){const r=radios[atual],g=r.grade;
+ g.radio=document.getElementById('r-nome').value.trim()||g.radio;
+ g.cor=document.getElementById('r-cor').value;r.cor=g.cor;
+ g.intervaloMin=Math.max(1,Number(document.getElementById('r-intervalo').value)||15);
+ g.janela={inicio:document.getElementById('r-inicio').value||'06:00',fim:document.getElementById('r-fim').value||'22:00'};
+ mexer();msg('Salvo no rascunho: inserção a cada '+g.intervaloMin+' min, janela '+g.janela.inicio+'–'+g.janela.fim+'.','ok');}
+function editarItem(lista,j,campo,valor){radios[atual].grade[lista][j][campo]=valor;mexer()}
+function mover(lista,j,dir){const l=radios[atual].grade[lista],k=j+dir;
+ if(k<0||k>=l.length)return;const t=l[j];l[j]=l[k];l[k]=t;mexer()}
+function apagarItem(lista,j){radios[atual].grade[lista].splice(j,1);mexer()}
+function adicionarItem(lista){
+ const nome=document.getElementById('add-'+lista+'-nome').value.trim();
+ const url=document.getElementById('add-'+lista+'-url').value.trim();
+ if(!nome)return msg('Escreve o nome.','aviso');
+ if(!url)return msg('Cola o endereço.','aviso');
+ radios[atual].grade[lista].push({nome:nome,url:url,ativo:true});
+ mexer();msg('Adicionado ao rascunho: '+esc(nome),'ok');}
+function salvarAvisoUnico(){const g=radios[atual].grade;
+ g.avisoUnico={ativo:document.getElementById('au-ativo').checked,
+  hora:document.getElementById('au-hora').value,
+  nome:document.getElementById('au-nome').value.trim(),
+  url:document.getElementById('au-url').value.trim()};
+ mexer();msg(g.avisoUnico.ativo?'🕐 Aviso único salvo pras '+g.avisoUnico.hora+'.':'Aviso único desligado.','ok');}
+function baixar(i){const r=radios[i];const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(r.grade,null,1)],{type:'application/json'}));
+ a.download=r.slug+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+ msg('Backup baixado: '+a.download,'ok');}
+function subir(i,input){const f=input.files[0];if(!f)return;const r=radios[i];
+ f.text().then(t=>{let g;try{g=JSON.parse(t)}catch(e){return msg('Arquivo não é JSON válido.','erro')}
+  const v=validar(g);
+  if(!confirm('Prévia do backup: '+resumo(g)+', rádio "'+(g.radio||'?')+'".'
+   +(v.erros.length?'\n\nERROS:\n'+v.erros.join('\n'):'')
+   +(v.avisos.length?'\n\nAvisos:\n'+v.avisos.join('\n'):'')
+   +'\n\nTrocar a grade de teste por esta?'))return msg('Upload cancelado, nada mudou.','aviso');
+  if(v.erros.length)return msg('Não troquei:<br>'+v.erros.map(esc).join('<br>'),'erro');
+  r.historico.push(JSON.stringify(r.grade));r.grade=g;r.rascunho=true;telaLista();
+  msg('Backup carregado como rascunho ('+esc(resumo(g))+'). Publica pra valer.','ok');});}
+/* PUBLICAR: nesta versão de teste grava e confere LOCAL (localStorage).
+   O envio de verdade ao GitHub entra na etapa do motor Apps Script,
+   com a chave guardada só no motor — nunca neste HTML público. */
+function publicar(i){const r=radios[i];const v=validar(r.grade);
+ if(v.erros.length)return msg('Não publiquei:<br>'+v.erros.map(esc).join('<br>'),'erro');
+ const backup=localStorage.getItem('intervalo-'+r.slug);
+ if(backup)r.historico.push(backup);
+ if(r.historico.length>10)r.historico=r.historico.slice(-10);
+ const novo=JSON.stringify(r.grade);
+ localStorage.setItem('intervalo-'+r.slug,novo);
+ const relido=JSON.parse(localStorage.getItem('intervalo-'+r.slug));
+ if(resumo(relido)!==resumo(r.grade))return msg('Conferência falhou — grade antiga mantida.','erro');
+ r.rascunho=false;telaLista();
+ msg('Publicado e conferido (teste local) às '+new Date().toLocaleTimeString('pt-BR')+': '+esc(resumo(relido))+'. '
+  +(r.historico.length?'<button class="sec" onclick="voltar('+i+')">Voltar para a anterior</button>':''),'ok');}
+function voltar(i){const r=radios[i];const ant=r.historico.pop();if(!ant)return;
+ r.grade=JSON.parse(ant);localStorage.setItem('intervalo-'+r.slug,ant);
+ r.rascunho=false;telaLista();
+ msg('Voltou para a grade anterior ('+esc(resumo(r.grade))+'), conferida.','ok');}
+inicio();
+</script></body></html>
