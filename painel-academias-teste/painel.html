@@ -1,105 +1,505 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agendador Pro Academias — TESTE</title>
-<style>body{font-family:Segoe UI,Arial,sans-serif;background:#0e1117;color:#e6edf3;margin:0;padding:16px}h1{font-size:20px}.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;margin:10px 0}button{background:#1f6feb;color:#fff;border:0;border-radius:8px;padding:9px 13px;margin:3px;cursor:pointer}button.sec{background:#30363d}button.perigo{background:#b62324}input,select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:7px;margin:2px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #21262d;padding:5px;text-align:left}.ok{color:#3fb950}.aviso{color:#f0b429}.erro{color:#ff7b72}.oculto{display:none}.badge{font-size:11px;border:1px solid #f0b429;color:#f0b429;border-radius:20px;padding:2px 8px}</style></head>
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendador Estúdio Academias — TESTE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#060913;--line:rgba(120,160,255,.16);--tx:#f2f6ff;--mut:rgba(210,225,255,.66);--dim:rgba(210,225,255,.42);
+--cyan:#00e5ff;--mag:#ff2e88;--amber:#ffb020;--vu:#3dff8a;--red:#ff3b3b;--blue:#4d7cff;--viol:#7b2ff7;--head:66px;--acc:#1e90ff}
+body{font-family:Inter,system-ui,sans-serif;background:var(--ink);color:var(--tx);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+ background:radial-gradient(42% 34% at 18% 12%,rgba(0,229,255,.16),transparent 70%),radial-gradient(38% 30% at 84% 20%,rgba(255,46,136,.13),transparent 70%),radial-gradient(46% 40% at 70% 88%,rgba(123,47,247,.15),transparent 70%),radial-gradient(30% 26% at 12% 82%,rgba(255,176,32,.08),transparent 70%);
+ animation:aurora 26s ease-in-out infinite alternate}
+@keyframes aurora{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(2%,2%,0)}}
+header{position:fixed;top:0;left:0;right:0;height:var(--head);z-index:50;display:flex;align-items:center;gap:14px;padding:0 20px;background:rgba(8,12,24,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--mag),var(--amber),transparent)}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.disc{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;color:#04121a;font-size:19px;background:conic-gradient(from 210deg,var(--cyan),var(--blue),var(--viol),var(--mag),var(--cyan));box-shadow:0 0 22px rgba(0,229,255,.4)}
+.logo h1{font-family:'Space Grotesk';font-size:17px;white-space:nowrap}.logo h1 b{color:var(--cyan)}
+.logo small{display:block;font-size:10px;letter-spacing:2.2px;color:var(--dim);font-weight:600}
+.vu{display:flex;gap:3px;align-items:flex-end;height:22px}.vu i{width:4px;border-radius:3px;background:linear-gradient(180deg,var(--vu),var(--cyan));height:30%;opacity:.5;animation:vu .9s ease-in-out infinite}
+.vu i:nth-child(2){animation-delay:.12s}.vu i:nth-child(3){animation-delay:.24s}.vu i:nth-child(4){animation-delay:.36s}.vu i:nth-child(5){animation-delay:.48s}
+@keyframes vu{0%,100%{height:22%}50%{height:100%}}
+.grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:1.2px;border:1px solid rgba(255,176,32,.4);color:var(--amber);background:rgba(255,176,32,.07);white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pulso 1.5s infinite}
+@keyframes pulso{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+main{max-width:1280px;margin:0 auto;padding:calc(var(--head) + 22px) 20px 40px}
+.intro{color:var(--mut);font-size:14px;line-height:1.6;margin-bottom:20px}.intro b{color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px;align-items:start}
+.grid .largo{grid-column:1/-1}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 22px 60px rgba(0,0,0,.35);backdrop-filter:blur(12px);animation:subir .55s cubic-bezier(.2,.8,.2,1) both;margin-bottom:22px}
+@keyframes subir{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.card-h{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.n{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font:700 13px 'Space Grotesk';color:#04121a;background:linear-gradient(135deg,var(--cyan),var(--viol))}
+.card-h h2{font:700 16px 'Space Grotesk'}.card-h small{display:block;color:var(--dim);font-size:12px;margin-top:2px;font-weight:400}
+.tag{margin-left:auto;font:700 11px 'JetBrains Mono';color:var(--cyan);background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.22);padding:5px 9px;border-radius:8px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);padding:10px 16px;border-radius:12px;font:600 13px Inter;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;white-space:nowrap;margin:3px}
+.btn:hover{transform:translateY(-2px);border-color:rgba(0,229,255,.45);box-shadow:0 8px 22px rgba(0,229,255,.14)}
+.btn:active{transform:scale(.98)}
+.btn-acc{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04121a;border:0;font-weight:800}
+.btn-mag{background:linear-gradient(135deg,var(--mag),var(--viol));border:0;font-weight:800;color:#fff;box-shadow:0 8px 24px rgba(255,46,136,.28)}
+.btn-verde{background:linear-gradient(135deg,var(--vu),#12b76a);color:#04121a;border:0;font-weight:800}
+.btn-ambar{background:linear-gradient(135deg,var(--amber),#ff7a18);color:#241300;border:0;font-weight:800}
+.btn-perigo{background:linear-gradient(135deg,#ff3b3b,#b62324);color:#fff;border:0;font-weight:800}
+.btn-sm{padding:8px 12px;font-size:12px}
+label{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--mut);margin:0 0 7px;text-transform:uppercase}
+.inp{width:100%;background:rgba(4,8,18,.6);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:12px 13px;font:500 14px Inter;outline:none;transition:.2s}
+.inp:focus{border-color:rgba(0,229,255,.6);box-shadow:0 0 0 4px rgba(0,229,255,.12)}
+.inp::placeholder{color:var(--dim)}
+input[type=time].inp,input[type=date].inp{font-family:'JetBrains Mono';font-weight:700;color:var(--cyan)}
+.field{margin-bottom:14px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea.inp{font-family:'JetBrains Mono';font-size:13px}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;padding:3px}
+.ok{color:var(--vu)}.aviso{color:var(--amber)}.erro{color:#ff7b72}.oculto{display:none}
+.acad{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(4,8,18,.4);margin-bottom:14px}
+.acad b{font-size:16px}.acad small{color:var(--dim);display:block;margin:6px 0;line-height:1.6;word-break:break-all}
+.agenda{position:relative;height:74px;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px;background:linear-gradient(90deg,rgba(0,229,255,.06),rgba(255,46,136,.06),rgba(255,176,32,.06))}
+.agenda .mk{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.08)}
+.agenda .ht{position:absolute;bottom:4px;font:700 9px 'JetBrains Mono';color:var(--dim);transform:translateX(-50%)}
+.agenda .pt{position:absolute;width:13px;height:13px;border-radius:50%;transform:translateX(-50%);cursor:pointer;border:0;background:var(--mag);box-shadow:0 0 0 3px rgba(255,46,136,.18),0 0 12px rgba(255,46,136,.55);transition:.2s;padding:0}
+.agenda .pt:hover{transform:translateX(-50%) scale(1.4);z-index:3}
+.agenda .pt.unico{background:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25),0 0 14px rgba(255,176,32,.8)}
+.agenda .pt.saz{background:var(--viol)}
+.agenda .pt.passou{background:#3a4763;box-shadow:none}
+.agenda .now{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--vu),transparent);box-shadow:0 0 12px var(--vu);z-index:2}
+.prox{display:flex;align-items:center;gap:10px;font:700 12px 'JetBrains Mono';color:var(--mut);border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(4,8,18,.4);flex-wrap:wrap}
+.prox b{color:var(--amber)}.prox .cd{margin-left:auto;color:var(--cyan)}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:8px}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font:700 11.5px Inter;cursor:pointer;transition:.18s}
+.chip:hover{color:#fff;border-color:rgba(0,229,255,.4)}
+.chip.on{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04121a;border-color:transparent}
+.filters{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}.filters .inp{flex:1;min-width:150px;padding:10px 12px;font-size:13px}
+.filters select.inp{flex:none;width:160px;cursor:pointer}
+.bulk{display:none;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;margin-bottom:10px;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.3);font-size:12.5px;font-weight:700;color:var(--amber);flex-wrap:wrap}
+.bulk.on{display:flex}
+.spots{max-height:460px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.spot{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(4,8,18,.4);display:grid;grid-template-columns:22px 92px 1fr auto;gap:10px;align-items:center;transition:.2s}
+.spot:hover{border-color:rgba(255,46,136,.4)}
+.spot.sel{border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.06)}
+.spot input[type=checkbox]{width:16px;height:16px;accent-color:var(--mag);cursor:pointer}
+.spot .h{font:700 14px 'JetBrains Mono';color:var(--mag);background:rgba(255,46,136,.1);border:1px solid rgba(255,46,136,.22);border-radius:10px;padding:8px 4px;text-align:center;width:100%}
+.spot .meta{min-width:0}
+.spot .meta input{width:100%;background:transparent;border:0;color:var(--tx);font:700 13px Inter;outline:none;padding:2px 0}
+.spot .meta input.u{font:400 11px 'JetBrains Mono';color:var(--dim);margin-top:3px}
+.spot .meta input:focus{color:var(--cyan)}
+.tipo{font:700 10px 'JetBrains Mono';color:var(--cyan);background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);border-radius:99px;padding:3px 8px;display:inline-block;margin-top:5px}
+.tipo.unico{color:var(--amber);background:rgba(255,176,32,.1);border-color:rgba(255,176,32,.35)}
+.acts{display:flex;gap:6px}
+.mini{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);cursor:pointer;font-size:14px;display:grid;place-items:center;transition:.18s}
+.mini:hover{color:#fff;border-color:rgba(0,229,255,.5);transform:translateY(-2px)}
+.mini.d:hover{border-color:rgba(255,59,59,.6);color:var(--red)}
+.addbox{border:1px solid rgba(255,46,136,.25);border-radius:16px;padding:14px;background:rgba(255,46,136,.05);margin-bottom:14px}
+.vazio{border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--dim);font-size:13px;line-height:1.6}
+.palco{border-radius:18px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(120% 120% at 50% 0%,#101a30,#070b16)}
+.palco iframe{width:100%;height:300px;border:0;display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(4,8,18,.4);min-width:0}
+.tile small{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.4px;color:var(--dim);margin-bottom:6px}
+.tile b{font:700 13px 'JetBrains Mono';display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.tile.c1 b{color:var(--cyan)}.tile.c2 b{color:var(--mag)}.tile.c3 b{color:var(--amber)}.tile.c4 b{color:var(--vu)}
+.log{border:1px solid var(--line);border-radius:14px;background:rgba(4,8,18,.55);max-height:180px;overflow:auto;font:400 11.5px 'JetBrains Mono';padding:10px 12px}
+.log p{padding:3px 0;color:var(--mut);display:flex;gap:10px}.log p span{color:var(--dim);flex:none}
+.log p.ok{color:var(--vu)}.log p.warn{color:var(--amber)}.log p.bad{color:#ff7b72}.log p.info{color:var(--cyan)}
+.drop{border:1.5px dashed rgba(0,229,255,.35);border-radius:16px;padding:18px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.6;cursor:pointer;transition:.2s;background:rgba(0,229,255,.03);margin-top:12px}
+.drop:hover,.drop.over{border-color:var(--cyan);background:rgba(0,229,255,.09);color:var(--tx)}
+.drop b{color:var(--cyan)}
+.modal-bg{position:fixed;inset:0;z-index:120;background:rgba(4,7,15,.78);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.on{display:flex}
+.modal{width:min(540px,94vw);max-height:86vh;overflow:auto;background:linear-gradient(165deg,#131a2e,#0d1220);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 30px 90px rgba(0,0,0,.6);animation:subir .3s both}
+.modal h3{font:700 18px 'Space Grotesk';margin-bottom:4px}.modal .sub{color:var(--dim);font-size:12.5px;margin-bottom:16px;word-break:break-all}
+.imp-resumo{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(4,8,18,.5);margin-bottom:14px;display:grid;gap:9px}
+.imp-linha{display:flex;gap:10px;font-size:13px}.imp-linha span{color:var(--dim);min-width:96px;flex:none;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding-top:3px}
+.imp-linha b{font-weight:600;word-break:break-all}
+.imp-aviso{font-size:12px;color:var(--amber);background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.25);border-radius:12px;padding:10px 12px;margin-bottom:16px;line-height:1.55}
+.toasts{position:fixed;right:20px;bottom:20px;z-index:130;display:flex;flex-direction:column;gap:10px}
+.toast{display:flex;align-items:center;gap:12px;background:#0e1526;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:14px;padding:13px 16px;font-size:13px;box-shadow:0 16px 44px rgba(0,0,0,.5);animation:tin .35s;max-width:360px;line-height:1.5}
+.toast.ok{border-left-color:var(--vu)}.toast.warn{border-left-color:var(--amber)}.toast.bad{border-left-color:var(--red)}
+.toast button{border:0;background:rgba(0,229,255,.14);color:var(--cyan);font:800 12px Inter;padding:7px 12px;border-radius:9px;cursor:pointer;flex:none}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+footer{text-align:center;color:var(--dim);font-size:11.5px;padding:8px 0 26px;line-height:1.7}
+@media(max-width:640px){.logo small{display:none}.vu{display:none}.spot{grid-template-columns:22px 80px 1fr}.acts{grid-column:3}.grid{grid-template-columns:1fr}}
+</style></head>
 <body>
-<h1>Agendador Pro Academias <span class="badge">TESTE — não mexe na Power House no ar</span></h1>
-<p>Lógica de academia: playlist única de músicas no stream + inserções por hora (hora certa, vinheta curta alternada, guardar barras/anilhas). Sem programa.</p>
-<div id="tela"></div><div id="msg"></div>
+<header>
+ <div class="logo"><div class="disc">🏋️</div><div><h1>AGENDADOR ESTÚDIO <b>ACADEMIAS</b></h1><small>PAINEL DE GERENCIAMENTO • TESTE</small></div></div>
+ <div class="vu"><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="grow"></div>
+ <span class="pill"><span class="dot"></span>TESTE — NÃO MEXE NO AR</span>
+ <button class="btn btn-sm" onclick="irBackup()">🗂️ Backup</button>
+</header>
+<main>
+<p class="intro">Lógica de academia: <b>playlist única de músicas no stream + inserções por hora</b> (hora certa, vinheta curta alternada, guardar barras/anilhas). Sem programa. Visual em cartões numerados e botões coloridos, mantendo cadastro de várias academias, grade em JSON e as travas.</p>
+<div id="tela"></div>
+<footer>Agendador Estúdio Academias — versão de teste • Publicar aqui é simulado/local; o envio de verdade ao GitHub entra na etapa do motor Apps Script, com a chave guardada só no motor.<br>Nenhuma senha ou token neste painel.</footer>
+</main>
+<div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
+<div class="toasts" id="toasts"></div>
 <script>
 const BASE='https://fernandofalesgomes.github.io/WEB-RADIO/painel-academias-teste/';
 // Avisos de hora ÚNICA: só naquela hora, nunca de dia (regra do Fernando)
 const UNICOS={'19:30':'encerraremos às 21:00','20:30':'faltam 30 minutos','20:55':'faltam 5 minutos','21:01':'encerramento'};
 let academias=[{slug:'power-house-pro',nome:'Power House Pro',cor:'#1e90ff',stream:'https://stm4.duvox.net:7042/stream',pasta:'painel-academias-teste/power-house-pro',grade:null,rascunho:false,historico:[]}];
-let atual=null;
-function msg(t,c){document.getElementById('msg').innerHTML='<p class="'+(c||'')+'">'+t+'</p>'}
-function tipo(b){const n=b.nome.toUpperCase();
- if(UNICOS[b.hora]&&/ENCERR|MINUTOS|21 HORAS ENCERRAREMOS/.test(n))return'🕐 aviso de hora única';
+let atual=null,busca='',filtro='todos',ordem='hora',selecionados=new Set(),desfazerPilha=[],logs=[],audioTeste=null,impPendente=null,timerRegua=null;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t,tipo,acao){const d=document.createElement('div');d.className='toast '+(tipo||'');
+ d.innerHTML='<div>'+t+'</div>'+(acao?'<button>'+esc(acao.rotulo)+'</button>':'');
+ if(acao)d.querySelector('button').onclick=()=>{acao.fn();d.remove()};
+ document.getElementById('toasts').appendChild(d);
+ setTimeout(()=>{d.style.opacity='0';d.style.transition='.3s';setTimeout(()=>d.remove(),320)},acao?9000:5200);}
+function log(t,tipo){logs.unshift({hora:new Date().toLocaleTimeString('pt-BR'),t:t,tipo:tipo||''});logs=logs.slice(0,80);
+ const el=document.getElementById('log');if(el)el.innerHTML=logsHtml();}
+function logsHtml(){return logs.length?logs.map(l=>'<p class="'+l.tipo+'"><span>'+l.hora+'</span>'+esc(l.t)+'</p>').join(''):'<p><span>--:--:--</span>Nenhum registro ainda.</p>'}
+function tipo(b){const n=(b.nome||'').toUpperCase();
+ if(UNICOS[b.hora]&&/ENCERR|MINUTOS/.test(n))return'🕐 aviso de hora única';
  if(/HORA CERTA/.test(n))return'hora certa';
  if(/VINHETA/.test(n))return'vinheta curta';
  if(/GUARDAR BARRAS/.test(n))return'guardar barras/anilhas';
  if(/REVEILLON|NATAL/.test(n))return'aviso sazonal';
  return'inserção';}
+function turno(hora){const h=parseInt((hora||'00').slice(0,2),10);
+ if(h<5)return'madrugada';if(h<12)return'manha';if(h<18)return'tarde';return'noite';}
 function validar(grade){const erros=[],avisos=[];const vistos={};
- grade.blocos.forEach(b=>{const t=tipo(b);
+ (grade.blocos||[]).forEach(b=>{const t=tipo(b);
   if(t.includes('única')){vistos[b.nome]=(vistos[b.nome]||0)+1;
    if(!UNICOS[b.hora])erros.push('🕐 Aviso de hora única "'+b.nome+'" está às '+b.hora+' — ele só pode tocar na hora dele, nunca de dia!');}
-  // aviso único copiado pra outra hora pelo nome
-  Object.keys(UNICOS).forEach(h=>{if(b.nome.startsWith(h)&&b.hora!==h)erros.push('🕐 "'+b.nome+'" foi copiado para as '+b.hora+' — aviso de hora única não se espalha pelo dia!')});});
+  Object.keys(UNICOS).forEach(h=>{if((b.nome||'').startsWith(h)&&b.hora!==h)
+   erros.push('🕐 "'+b.nome+'" foi copiado para as '+b.hora+' — aviso de hora única não se espalha pelo dia!')});
+  if(b.url&&/[?&](token|senha|password|access|auth|key)=/i.test(b.url))
+   avisos.push('⚠️ "'+b.nome+'" tem código de acesso no endereço — a grade fica pública no GitHub, esse código fica exposto.');});
  Object.keys(vistos).forEach(n=>{if(vistos[n]>1)erros.push('🕐 "'+n+'" aparece '+vistos[n]+' vezes — aviso único é uma vez só.')});
- const saz=grade.blocos.filter(b=>tipo(b)==='aviso sazonal').length;
+ const saz=(grade.blocos||[]).filter(b=>tipo(b)==='aviso sazonal').length;
  if(saz&&grade.sazonal){const hoje=new Date().toISOString().slice(0,10);
-  if(hoje>grade.sazonal.fim)avisos.push('Aviso sazonal venceu em '+grade.sazonal.fim+' e ainda está na grade ('+saz+'x) — hora de tirar.');
+  if(grade.sazonal.fim&&hoje>grade.sazonal.fim)avisos.push('Aviso sazonal venceu em '+grade.sazonal.fim+' e ainda está na grade ('+saz+'x) — hora de tirar.');
   if((grade.diasFechados||[]).includes(hoje))avisos.push('Hoje é dia fechado: aviso sazonal NÃO toca (regra do Fernando).');}
  return{erros,avisos};}
+// Rascunho salvando sozinho no navegador (backup JSON continua sendo a cópia de verdade)
+function salvarRascunho(r){try{localStorage.setItem('acad-rascunho-'+r.slug,JSON.stringify(r.grade));
+ localStorage.setItem('acad-cadastro',JSON.stringify(academias.map(a=>({slug:a.slug,nome:a.nome,cor:a.cor,stream:a.stream,pasta:a.pasta}))));
+ }catch(e){}}
+function snapshot(rotulo){if(atual==null)return;const r=academias[atual];
+ desfazerPilha.push({rotulo:rotulo,grade:JSON.stringify(r.grade)});desfazerPilha=desfazerPilha.slice(-30);}
+function desfazer(){const u=desfazerPilha.pop();if(!u||atual==null)return toast('Nada pra desfazer.','warn');
+ const r=academias[atual];r.grade=JSON.parse(u.grade);r.rascunho=true;salvarRascunho(r);
+ log('Desfeito: '+u.rotulo,'warn');abrir(atual);toast('Desfeito: '+esc(u.rotulo),'ok');}
 async function carregar(r){for(const u of[r.slug+'/grade.json',BASE+r.slug+'/grade.json']){
- try{const x=await fetch(u+'?t='+Date.now());if(x.ok){r.grade=await x.json();return}}catch(e){}}
- msg('Não consegui carregar a grade de '+r.nome,'aviso');}
-async function inicio(){for(const r of academias)await carregar(r);telaLista()}
-function telaLista(){atual=null;let h='<h2>Minhas academias (cópias de teste)</h2>';
- academias.forEach((r,i)=>{const n=r.grade?r.grade.blocos.length:0;
-  h+='<div class="card" style="border-left:6px solid '+r.cor+'"><b>'+r.nome+'</b> — '+n+' blocos de inserção '+(r.rascunho?'<span class="aviso">• rascunho esperando publicar</span>':'<span class="ok">• conferida</span>')
-  +'<br><small>Stream: '+r.stream+'<br>Pasta GitHub: '+r.pasta+'</small>'
-  +'<br><button onclick="abrir('+i+')">Abrir grade de inserções</button><button class="sec" onclick="baixar('+i+')">Backup JSON (baixar)</button>'
-  +'<label><button class="sec" onclick="this.nextElementSibling.click()">Subir JSON</button><input type="file" accept=".json" class="oculto" onchange="subir('+i+',this)"></label>'
-  +'<button onclick="publicar('+i+')">Publicar</button>'
-  +'<button class="sec" onclick="window.open(\''+r.slug+'/player.html\',\'_blank\')">Player de teste</button></div>'});
- h+='<div class="card"><b>Cadastrar academia nova (teste)</b><br><input id="n-nome" placeholder="Nome da academia"><input type="color" id="n-cor" value="#1e90ff"><input id="n-stream" placeholder="Endereço do stream"><input id="n-pasta" placeholder="Pasta no GitHub"><button onclick="cadastrar()">Salvar cadastro</button></div>';
+  try{const x=await fetch(u+'?t='+Date.now());if(x.ok){r.grade=await x.json();break}}catch(e){}}
+ if(!r.grade){r.grade={radio:r.nome+' — TESTE',stream:r.stream,cor:r.cor,blocos:[],diasFechados:[]};
+  log('Grade de '+r.nome+' não carregou; comecei vazia no teste.','warn');}
+ // rascunho salvo sozinho volta por cima, marcado como rascunho
+ try{const d=localStorage.getItem('acad-rascunho-'+r.slug);
+  if(d&&d!==JSON.stringify(r.grade)){r.grade=JSON.parse(d);r.rascunho=true;
+   log('Rascunho salvo de '+r.nome+' restaurado ('+r.grade.blocos.length+' blocos).','info');}}catch(e){}}
+async function inicio(){try{const c=JSON.parse(localStorage.getItem('acad-cadastro')||'null');
+  if(c&&c.length)academias=c.map(a=>Object.assign(a,{grade:null,rascunho:false,historico:[]}));}catch(e){}
+ for(const r of academias)await carregar(r);
+ log('Painel aberto: '+academias.length+' academia(s) de teste.','ok');telaLista();}
+function cardH(n,titulo,sub,tag){return '<div class="card-h"><div class="n">'+n+'</div><div><h2>'+titulo+'</h2><small>'+sub+'</small></div>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'}
+function telaLista(){atual=null;clearInterval(timerRegua);
+ let h='<div class="card">'+cardH(1,'Minhas academias','cópias de teste — nada no ar é tocado',academias.length+' academia(s)');
+ academias.forEach((r,i)=>{const n=r.grade?r.grade.blocos.length:0;const v=r.grade?validar(r.grade):{erros:[]};
+  h+='<div class="acad" style="border-left:6px solid '+esc(r.cor)+'"><b>'+esc(r.nome)+'</b> — '+n+' blocos de inserção '
+   +(v.erros.length?'<span class="erro">• '+v.erros.length+' erro(s) pra corrigir</span>':r.rascunho?'<span class="aviso">• rascunho esperando publicar</span>':'<span class="ok">• conferida</span>')
+   +'<small>Stream: '+esc(r.stream)+'<br>Pasta GitHub: '+esc(r.pasta)+'</small>'
+   +'<button class="btn btn-acc" onclick="abrir('+i+')">Abrir grade de inserções</button>'
+   +'<button class="btn" onclick="baixar('+i+')">⬇ Backup JSON</button>'
+   +'<button class="btn btn-mag" onclick="publicar('+i+')">Publicar</button>'
+   +'<button class="btn" onclick="window.open(\''+r.slug+'/player.html\',\'_blank\')">▶ Player de teste</button></div>'});
+ h+='</div><div class="card">'+cardH(2,'Cadastrar academia nova','só no teste, com grade própria')
+  +'<div class="grid2"><div class="field"><label>Nome da academia</label><input class="inp" id="n-nome" placeholder="Nome da academia"></div>'
+  +'<div class="field"><label>Cor</label><input type="color" id="n-cor" value="#1e90ff"></div></div>'
+  +'<div class="field"><label>Endereço do stream</label><input class="inp" id="n-stream" placeholder="https://.../stream"></div>'
+  +'<div class="field"><label>Pasta no GitHub</label><input class="inp" id="n-pasta" placeholder="painel-academias-teste/minha-academia-pro"></div>'
+  +'<button class="btn btn-verde" onclick="cadastrar()">＋ Salvar cadastro</button></div>';
  document.getElementById('tela').innerHTML=h;}
-function cadastrar(){const n=document.getElementById('n-nome').value.trim();if(!n)return msg('Escreve o nome da academia.','aviso');
- academias.push({slug:n.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-pro',nome:n+' Pro',cor:document.getElementById('n-cor').value,stream:document.getElementById('n-stream').value,pasta:document.getElementById('n-pasta').value,grade:{radio:n+' Pro — TESTE',stream:document.getElementById('n-stream').value,cor:document.getElementById('n-cor').value,blocos:[],diasFechados:[]},rascunho:true,historico:[]});
- telaLista();msg('Academia '+n+' Pro cadastrada no teste.','ok');}
+function cadastrar(){const n=document.getElementById('n-nome').value.trim();
+ if(!n)return toast('Escreve o nome da academia.','warn');
+ const cor=document.getElementById('n-cor').value,stream=document.getElementById('n-stream').value.trim();
+ const r={slug:n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'-pro',nome:n+' Pro',cor:cor,stream:stream,
+  pasta:document.getElementById('n-pasta').value.trim(),
+  grade:{radio:n+' Pro — TESTE',stream:stream,cor:cor,blocos:[],diasFechados:[]},rascunho:true,historico:[]};
+ academias.push(r);salvarRascunho(r);log('Academia cadastrada no teste: '+r.nome,'ok');
+ telaLista();toast('Academia '+esc(r.nome)+' cadastrada no teste.','ok');}
+function irBackup(){const el=document.getElementById('card-backup');
+ if(el)el.scrollIntoView({behavior:'smooth'});else toast('Abre uma academia primeiro — o backup fica no cartão 7.','warn');}
+function proximoBloco(g){const agora=new Date();const min=agora.getHours()*60+agora.getMinutes();
+ const ordenados=[...g.blocos].sort((a,b)=>a.hora.localeCompare(b.hora));
+ for(const b of ordenados){const[h,m]=b.hora.split(':').map(Number);
+  if(h*60+m>min)return{bloco:b,amanha:false};}
+ return ordenados.length?{bloco:ordenados[0],amanha:true}:null;}
+function contagem(b,amanha){const agora=new Date();const[h,m]=b.hora.split(':').map(Number);
+ const alvo=new Date(agora);alvo.setHours(h,m,0,0);if(amanha)alvo.setDate(alvo.getDate()+1);
+ let s=Math.max(0,Math.floor((alvo-agora)/1000));
+ const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
+ return(hh?hh+'h ':'')+String(mm).padStart(2,'0')+'min '+String(ss).padStart(2,'0')+'s';}
+function reguaHtml(g){const agora=new Date();const frac=(agora.getHours()*60+agora.getMinutes())/1440*100;
+ let h='<div class="agenda">';
+ for(let hh=0;hh<=24;hh+=3){h+='<div class="mk" style="left:'+(hh/24*100)+'%"></div>'
+  +'<div class="ht" style="left:'+(hh/24*100)+'%">'+String(hh).padStart(2,'0')+'h</div>';}
+ const porHora={};g.blocos.forEach(b=>{porHora[b.hora]=(porHora[b.hora]||0)+1});
+ const vistos={};
+ g.blocos.forEach(b=>{const[h,m]=b.hora.split(':').map(Number);const left=(h*60+m)/1440*100;
+  const idx=vistos[b.hora]=(vistos[b.hora]||0)+1;const top=6+((idx-1)%3)*15;
+  const t=tipo(b);const cls=t.includes('única')?'unico':t==='aviso sazonal'?'saz':'';
+  const passou=(h*60+m)<(agora.getHours()*60+agora.getMinutes());
+  h+='<button class="pt '+cls+(passou?' passou':'')+'" style="left:'+left+'%;top:'+top+'px" title="'+esc(b.hora+' — '+b.nome)+'" onclick="irParaHora(\''+b.hora+'\')"></button>';});
+ h+='<div class="now" id="agulha" style="left:'+frac+'%"></div></div>';
+ const p=proximoBloco(g);
+ h+='<div class="prox" id="prox">'+(p?'PRÓXIMO BLOCO <b>'+esc(p.bloco.hora+' — '+p.bloco.nome)+(p.amanha?' (amanhã)':'')+'</b><span class="cd">em '+contagem(p.bloco,p.amanha)+'</span>':'Nenhum bloco na grade.')+'</div>';
+ h+='<div class="legenda"><span><i style="background:var(--mag)"></i>inserção</span><span><i style="background:var(--amber)"></i>🕐 hora única</span><span><i style="background:var(--viol)"></i>sazonal</span><span><i style="background:var(--vu)"></i>agora</span><span>clica num ponto pra achar na lista</span></div>';
+ return h;}
+function irParaHora(hora){busca=hora;filtro='todos';abrir(atual);
+ const el=document.getElementById('card-grade');if(el)el.scrollIntoView({behavior:'smooth'});}
+function atualizarRegua(){if(atual==null)return;const g=academias[atual].grade;
+ const ag=document.getElementById('agulha'),px=document.getElementById('prox');if(!ag||!px)return;
+ const agora=new Date();ag.style.left=((agora.getHours()*60+agora.getMinutes())/1440*100)+'%';
+ const p=proximoBloco(g);
+ if(p)px.innerHTML='PRÓXIMO BLOCO <b>'+esc(p.bloco.hora+' — '+p.bloco.nome)+(p.amanha?' (amanhã)':'')+'</b><span class="cd">em '+contagem(p.bloco,p.amanha)+'</span>';}
+function listaHtml(g){let itens=g.blocos.map((b,j)=>({b:b,j:j}));
+ if(filtro!=='todos')itens=itens.filter(x=>turno(x.b.hora)===filtro);
+ if(busca)itens=itens.filter(x=>(x.b.nome+' '+x.b.hora+' '+tipo(x.b)).toLowerCase().includes(busca.toLowerCase()));
+ itens.sort((a,b)=>ordem==='nome'?a.b.nome.localeCompare(b.b.nome):a.b.hora.localeCompare(b.b.hora)||a.j-b.j);
+ if(!itens.length)return '<div class="vazio">Nenhuma inserção com esse filtro.<br>Limpa a busca ou troca o turno.</div>';
+ return itens.map(x=>{const b=x.b,t=tipo(b);
+  return '<div class="spot'+(selecionados.has(x.j)?' sel':'')+'">'
+  +'<input type="checkbox" '+(selecionados.has(x.j)?'checked':'')+' onchange="selecionar('+x.j+',this.checked)" title="Selecionar">'
+  +'<input class="h" type="time" value="'+esc(b.hora)+'" onchange="editarHora('+x.j+',this.value)" title="Hora">'
+  +'<div class="meta"><input value="'+esc(b.nome)+'" onchange="editarCampo('+x.j+',\'nome\',this.value)" title="Nome">'
+  +'<input class="u" value="'+esc(b.url||'')+'" placeholder="Endereço do MP3" onchange="editarCampo('+x.j+',\'url\',this.value)" title="Endereço do MP3">'
+  +'<span class="tipo'+(t.includes('única')?' unico':'')+'">'+esc(t)+'</span></div>'
+  +'<div class="acts"><button class="mini" title="Testar agora" onclick="testarBloco('+x.j+')">▶</button>'
+  +'<button class="mini" title="Duplicar" onclick="duplicar('+x.j+')">⧉</button>'
+  +'<button class="mini d" title="Apagar" onclick="apagar('+x.j+')">🗑</button></div></div>';}).join('');}
 function abrir(i){atual=i;const r=academias[i],g=r.grade;const v=validar(g);
- let h='<button class="sec" onclick="telaLista()">← Voltar</button><h2>'+r.nome+' — inserções por hora ('+g.blocos.length+' blocos)</h2>';
- v.erros.forEach(e=>h+='<p class="erro">'+e+'</p>');v.avisos.forEach(a=>h+='<p class="aviso">'+a+'</p>');
- if(!v.erros.length)h+='<p class="ok">Conferência: avisos únicos só nas horas deles (19:30, 20:30, 20:55, 21:01), nenhum espalhado de dia.</p>';
- // sazonal + dias fechados
+ document.documentElement.style.setProperty('--acc',r.cor);
+ let h='<button class="btn" onclick="telaLista()">← Minhas academias</button> '
+  +'<button class="btn btn-ambar" onclick="desfazer()" '+(desfazerPilha.length?'':'disabled style="opacity:.45"')+'>↩ Desfazer</button>';
+ h+='<div class="card" style="margin-top:14px">'+cardH(1,esc(r.nome),'identidade da cópia de teste',g.blocos.length+' blocos')
+  +'<div class="grid2"><div class="field"><label>Nome</label><input class="inp" value="'+esc(r.nome)+'" onchange="editarAcademia(\'nome\',this.value)"></div>'
+  +'<div class="field"><label>Cor</label><input type="color" value="'+esc(r.cor)+'" onchange="editarAcademia(\'cor\',this.value)"></div></div>'
+  +'<div class="field"><label>Stream</label><input class="inp" value="'+esc(r.stream)+'" onchange="editarAcademia(\'stream\',this.value)"></div>'
+  +'<div class="field"><label>Pasta no GitHub</label><input class="inp" value="'+esc(r.pasta)+'" onchange="editarAcademia(\'pasta\',this.value)"></div>'
+  +(v.erros.length?v.erros.map(e=>'<p class="erro">'+esc(e)+'</p>').join(''):'<p class="ok">✅ Conferência: avisos únicos só nas horas deles (19:30, 20:30, 20:55, 21:01), nenhum espalhado de dia.</p>')
+  +v.avisos.map(a=>'<p class="aviso">'+esc(a)+'</p>').join('')
+  +(r.rascunho?'<p class="aviso">• Rascunho salvo sozinho no navegador, esperando publicar.</p>':'<p class="ok">• Grade conferida.</p>')+'</div>';
+ h+='<div class="card">'+cardH(2,'Régua das 24 horas','um ponto por inserção, agulha do agora','ao vivo')+reguaHtml(g)+'</div>';
+ // Grade
+ h+='<div class="card" id="card-grade">'+cardH(3,'Grade de inserções','buscar, filtrar por turno, duplicar, apagar, desfazer',g.blocos.length+' blocos')
+  +'<div class="addbox"><b>＋ Adicionar inserção</b><div class="grid2" style="margin-top:10px">'
+  +'<div class="field"><label>Hora</label><input class="inp" type="time" id="a-hora" value="12:00"></div>'
+  +'<div class="field"><label>Nome</label><input class="inp" id="a-nome" placeholder="Nome da inserção"></div></div>'
+  +'<div class="field"><label>Endereço do MP3</label><input class="inp" id="a-url" placeholder="https://.../arquivo.mp3"></div>'
+  +'<button class="btn btn-verde" onclick="adicionar()">Adicionar à grade</button></div>'
+  +'<div class="filters"><input class="inp" id="busca" placeholder="🔎 Buscar por nome, hora ou tipo..." value="'+esc(busca)+'" oninput="busca=this.value;document.getElementById(\'lista\').innerHTML=listaHtml(academias[atual].grade);atualizarBulk()">'
+  +'<select class="inp" onchange="ordem=this.value;document.getElementById(\'lista\').innerHTML=listaHtml(academias[atual].grade)">'
+  +'<option value="hora"'+(ordem==='hora'?' selected':'')+'>Ordenar por hora</option><option value="nome"'+(ordem==='nome'?' selected':'')+'>Ordenar por nome</option></select></div>'
+  +'<div class="chips">'+[['todos','Todos'],['madrugada','🌙 Madrugada'],['manha','🌅 Manhã'],['tarde','☀️ Tarde'],['noite','🌆 Noite']].map(c=>
+    '<button class="chip'+(filtro===c[0]?' on':'')+'" onclick="filtro=\''+c[0]+'\';abrir(atual)">'+c[1]+'</button>').join('')+'</div>'
+  +'<div class="bulk" id="bulk"></div>'
+  +'<div class="spots" id="lista">'+listaHtml(g)+'</div></div>';
+ // Sazonal + fechados
  const saz=g.sazonal||{nome:'',inicio:'',fim:''};
- h+='<div class="card"><b>Aviso sazonal</b> (ex.: Natal, Réveillon)<br>Nome: <input id="saz-nome" value="'+(saz.nome||'')+'" size="34"> De <input type="date" id="saz-inicio" value="'+(saz.inicio||'')+'"> até <input type="date" id="saz-fim" value="'+(saz.fim||'')+'"><br><small>Regra: aviso sazonal NÃO toca em dia de academia fechada; vencido o prazo, sai da grade e volta a grade limpa.</small><br><button class="sec" onclick="salvarSazonal()">Salvar sazonal</button></div>';
- h+='<div class="card"><b>Dias fechados</b> (um por linha, AAAA-MM-DD)<br><textarea id="fechados" rows="3" cols="24">'+(g.diasFechados||[]).join('\n')+'</textarea><br><button class="sec" onclick="salvarFechados()">Salvar dias fechados</button></div>';
- h+='<table><tr><th>Hora</th><th>Inserção</th><th>Tipo</th><th></th></tr>';
- g.blocos.forEach((b,j)=>{h+='<tr><td><input type="time" value="'+b.hora+'" onchange="editarHora('+j+',this.value)"></td><td>'+b.nome+'</td><td>'+tipo(b)+'</td><td><button class="perigo" onclick="apagar('+j+')">apagar</button></td></tr>'});
- h+='</table><div class="card"><b>Adicionar inserção</b><br><input type="time" id="a-hora" value="12:00"><input id="a-nome" placeholder="Nome da inserção" size="34"><input id="a-url" placeholder="Endereço do MP3" size="40"><button onclick="adicionar()">Adicionar</button></div>';
- document.getElementById('tela').innerHTML=h;}
-function mexer(){academias[atual].rascunho=true;abrir(atual)}
-function editarHora(j,hora){const r=academias[atual],b=r.grade.blocos[j];const antes=b.hora;b.hora=hora;
- const v=validar(r.grade);if(v.erros.length){b.hora=antes;msg(v.erros.join('<br>')+'<br>Não deixei mudar.','erro');abrir(atual);return}
- r.grade.blocos.sort((a,b2)=>a.hora.localeCompare(b2.hora));mexer();msg('Hora alterada no rascunho.','ok');}
-function apagar(j){academias[atual].grade.blocos.splice(j,1);mexer()}
-function adicionar(){const hora=document.getElementById('a-hora').value,nome=document.getElementById('a-nome').value.trim(),url=document.getElementById('a-url').value.trim();
- if(!nome)return msg('Escreve o nome da inserção.','aviso');
- const r=academias[atual];r.grade.blocos.push({nome:nome,hora:hora,url:url});
- const v=validar(r.grade);if(v.erros.length){r.grade.blocos.pop();return msg(v.erros.join('<br>'),'erro')}
- r.grade.blocos.sort((a,b)=>a.hora.localeCompare(b.hora));mexer();msg('Inserção adicionada ao rascunho.','ok');}
-function salvarSazonal(){const g=academias[atual].grade;
- g.sazonal={nome:document.getElementById('saz-nome').value,inicio:document.getElementById('saz-inicio').value,fim:document.getElementById('saz-fim').value,regra:'nao toca em dia fechado'};
- mexer();msg('Aviso sazonal salvo no rascunho: de '+g.sazonal.inicio+' até '+g.sazonal.fim+'.','ok');}
-function salvarFechados(){const g=academias[atual].grade;
+ h+='<div class="grid"><div class="card">'+cardH(4,'Aviso sazonal','Natal, Réveillon... com validade')
+  +'<div class="field"><label>Nome do aviso</label><input class="inp" id="saz-nome" value="'+esc(saz.nome||'')+'"></div>'
+  +'<div class="grid2"><div class="field"><label>De</label><input class="inp" type="date" id="saz-inicio" value="'+esc(saz.inicio||'')+'"></div>'
+  +'<div class="field"><label>Até</label><input class="inp" type="date" id="saz-fim" value="'+esc(saz.fim||'')+'"></div></div>'
+  +'<p style="color:var(--dim);font-size:12px;line-height:1.6">Regra: aviso sazonal <b>não toca em dia de academia fechada</b>; vencido o prazo, sai da grade e volta a grade limpa.</p>'
+  +'<button class="btn btn-acc" onclick="salvarSazonal()">Salvar sazonal</button></div>'
+  +'<div class="card">'+cardH(5,'Dias fechados','um por linha, AAAA-MM-DD')
+  +'<div class="field"><label>Dias em que a academia não abre</label><textarea class="inp" id="fechados" rows="4">'+esc((g.diasFechados||[]).join('\n'))+'</textarea></div>'
+  +'<button class="btn btn-acc" onclick="salvarFechados()">Salvar dias fechados</button></div></div>';
+ // Player + diagnóstico
+ const unicos=g.blocos.filter(b=>tipo(b).includes('única')).length;
+ const sazonais=g.blocos.filter(b=>tipo(b)==='aviso sazonal').length;
+ h+='<div class="grid"><div class="card">'+cardH(6,'Player de teste','o player leve lendo o JSON, sem sair do painel','TESTE')
+  +'<div class="palco"><iframe id="player-frame" src="'+esc(r.slug)+'/player.html" title="Player de teste"></iframe></div>'
+  +'<div style="margin-top:12px"><button class="btn btn-verde" onclick="testarProximo()">▶ Testar próximo bloco agora</button>'
+  +'<button class="btn" onclick="pararTeste()">⏹ Parar teste</button>'
+  +'<button class="btn" onclick="document.getElementById(\'player-frame\').src=document.getElementById(\'player-frame\').src">↻ Recarregar player</button></div>'
+  +'<p style="color:var(--dim);font-size:12px;line-height:1.6;margin-top:8px">O player embutido lê a grade publicada de teste. Mudança no rascunho só entra nele depois de publicar de verdade (etapa do motor).</p></div>'
+  +'<div class="card">'+cardH(7,'Diagnóstico','conferência rápida e registro do que acontece')
+  +'<div class="tiles"><div class="tile c1"><small>BLOCOS</small><b>'+g.blocos.length+'</b></div>'
+  +'<div class="tile c3"><small>🕐 HORA ÚNICA</small><b>'+unicos+'</b></div>'
+  +'<div class="tile c2"><small>SAZONAL</small><b>'+sazonais+'x</b></div>'
+  +'<div class="tile '+(v.erros.length?'c2':'c4')+'"><small>ERROS</small><b>'+v.erros.length+'</b></div>'
+  +'<div class="tile c1"><small>ESTADO</small><b>'+(r.rascunho?'rascunho':'conferida')+'</b></div></div>'
+  +'<button class="btn btn-acc" onclick="diagnosticar()">🩺 Rodar conferência</button>'
+  +'<button class="btn btn-ambar" onclick="simularQueda()">⚡ Simular queda do player</button>'
+  +'<button class="btn" onclick="logs=[];document.getElementById(\'log\').innerHTML=logsHtml()">Limpar registro</button>'
+  +'<div class="log" id="log" style="margin-top:12px">'+logsHtml()+'</div></div></div>';
+ // Backup + publicar
+ h+='<div class="card" id="card-backup">'+cardH(8,'Backup e publicar','JSON é a cópia de verdade; publicar confere antes e tem voltar')
+  +'<button class="btn btn-acc" onclick="baixar(atual)">⬇ Baixar backup JSON</button>'
+  +'<button class="btn" onclick="copiarJson()">⧉ Copiar JSON</button>'
+  +'<button class="btn btn-mag" onclick="publicar(atual)">🚀 Publicar (teste local)</button>'
+  +(r.historico.length?'<button class="btn btn-ambar" onclick="voltar(atual)">↩ Voltar para a anterior</button>':'')
+  +'<div class="drop" id="drop" onclick="document.getElementById(\'arq\').click()">📂 <b>Importar backup:</b> clica ou arrasta o arquivo .json pra cá<br>Abre um resumo e tu escolhes <b>substituir tudo</b> ou <b>mesclar</b> — os dois com desfazer.</div>'
+  +'<input type="file" id="arq" accept=".json" class="oculto" onchange="importarArquivo(this.files[0]);this.value=\'\'">'
+  +'<p style="color:var(--dim);font-size:12px;line-height:1.6;margin-top:10px">Publicar nesta fase grava e confere localmente (backup → gera → relê → compara → voltar). Enviar de verdade ao GitHub entra na etapa do motor Apps Script, com a chave guardada só no motor — nunca neste HTML público.</p></div>';
+ document.getElementById('tela').innerHTML=h;atualizarBulk();
+ const drop=document.getElementById('drop');
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+ drop.ondragleave=()=>drop.classList.remove('over');
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');importarArquivo(e.dataTransfer.files[0]);};
+ clearInterval(timerRegua);timerRegua=setInterval(atualizarRegua,1000);}
+function atualizarBulk(){const el=document.getElementById('bulk');if(!el)return;
+ el.className='bulk'+(selecionados.size?' on':'');
+ el.innerHTML=selecionados.size?selecionados.size+' inserção(ões) selecionada(s) '
+  +'<button class="btn btn-perigo btn-sm" onclick="apagarSelecionados()">🗑 Apagar selecionadas</button>'
+  +'<button class="btn btn-sm" onclick="selecionados.clear();abrir(atual)">Limpar seleção</button>':'';}
+function selecionar(j,on){on?selecionados.add(j):selecionados.delete(j);atualizarBulk();
+ document.getElementById('lista').innerHTML=listaHtml(academias[atual].grade);}
+function mexer(rotulo){const r=academias[atual];r.rascunho=true;salvarRascunho(r);
+ if(rotulo)log(rotulo+' Rascunho salvo sozinho.','info');abrir(atual);}
+function editarAcademia(campo,valor){const r=academias[atual];r[campo]=valor;
+ if(campo==='stream')r.grade.stream=valor;if(campo==='cor')r.grade.cor=valor;
+ r.rascunho=true;salvarRascunho(r);log('Cadastro atualizado: '+campo+'.','info');abrir(atual);}
+function editarHora(j,hora){const r=academias[atual],b=r.grade.blocos[j];const antes=b.hora;
+ snapshot('mudar hora de "'+b.nome+'"');b.hora=hora;
+ const v=validar(r.grade);
+ if(v.erros.length){b.hora=antes;desfazerPilha.pop();
+  log('Mudança barrada: '+v.erros[0],'bad');abrir(atual);
+  return toast(esc(v.erros.join('<br>'))+'<br><b>Não deixei mudar.</b>','bad');}
+ r.grade.blocos.sort((a,b2)=>a.hora.localeCompare(b2.hora));selecionados.clear();
+ mexer('Hora de "'+b.nome+'" alterada para '+hora+'.');toast('Hora alterada no rascunho.','ok');}
+function editarCampo(j,campo,valor){const r=academias[atual],b=r.grade.blocos[j];const antes=b[campo];
+ snapshot('editar '+campo+' de "'+b.nome+'"');b[campo]=valor.trim();
+ const v=validar(r.grade);
+ if(v.erros.length){b[campo]=antes;desfazerPilha.pop();abrir(atual);
+  return toast(esc(v.erros.join('<br>')),'bad');}
+ mexer('Inserção "'+b.nome+'" editada.');}
+function apagar(j){const r=academias[atual],b=r.grade.blocos[j];
+ snapshot('apagar "'+b.nome+'" das '+b.hora);r.grade.blocos.splice(j,1);selecionados.clear();
+ mexer('Apagada "'+b.nome+'" ('+b.hora+').');
+ toast('Apagada "'+esc(b.nome)+'".','warn',{rotulo:'Desfazer',fn:desfazer});}
+function apagarSelecionados(){const r=academias[atual];const n=selecionados.size;if(!n)return;
+ snapshot('apagar '+n+' inserções selecionadas');
+ r.grade.blocos=r.grade.blocos.filter((b,j)=>!selecionados.has(j));selecionados.clear();
+ mexer(n+' inserções apagadas.');
+ toast(n+' inserções apagadas.','warn',{rotulo:'Desfazer',fn:desfazer});}
+function duplicar(j){const r=academias[atual],b=r.grade.blocos[j];
+ snapshot('duplicar "'+b.nome+'"');r.grade.blocos.push(JSON.parse(JSON.stringify(b)));
+ const v=validar(r.grade);
+ if(v.erros.length){r.grade.blocos.pop();desfazerPilha.pop();
+  log('Duplicar barrado: '+v.erros[0],'bad');
+  return toast(esc(v.erros.join('<br>'))+'<br><b>Aviso de hora única não se duplica.</b>','bad');}
+ r.grade.blocos.sort((a,b2)=>a.hora.localeCompare(b2.hora));selecionados.clear();
+ mexer('Duplicada "'+b.nome+'" ('+b.hora+').');toast('Duplicada "'+esc(b.nome)+'".','ok');}
+function adicionar(){const hora=document.getElementById('a-hora').value,
+ nome=document.getElementById('a-nome').value.trim(),url=document.getElementById('a-url').value.trim();
+ if(!nome)return toast('Escreve o nome da inserção.','warn');
+ const r=academias[atual];snapshot('adicionar "'+nome+'"');
+ r.grade.blocos.push({nome:nome,hora:hora,url:url});
+ const v=validar(r.grade);
+ if(v.erros.length){r.grade.blocos.pop();desfazerPilha.pop();
+  return toast(esc(v.erros.join('<br>')),'bad');}
+ r.grade.blocos.sort((a,b)=>a.hora.localeCompare(b.hora));selecionados.clear();
+ mexer('Inserção "'+nome+'" adicionada às '+hora+'.');toast('Inserção adicionada ao rascunho.','ok');}
+function salvarSazonal(){const g=academias[atual].grade;snapshot('salvar aviso sazonal');
+ g.sazonal={nome:document.getElementById('saz-nome').value.trim(),
+  inicio:document.getElementById('saz-inicio').value,fim:document.getElementById('saz-fim').value,
+  regra:'nao toca em dia fechado; vencido o prazo sai da grade'};
+ mexer('Aviso sazonal salvo: '+g.sazonal.inicio+' até '+g.sazonal.fim+'.');
+ toast('Aviso sazonal salvo no rascunho.','ok');}
+function salvarFechados(){const g=academias[atual].grade;snapshot('salvar dias fechados');
  g.diasFechados=document.getElementById('fechados').value.split('\n').map(s=>s.trim()).filter(Boolean);
- mexer();msg('Dias fechados salvos: '+g.diasFechados.join(', '),'ok');}
+ mexer('Dias fechados salvos: '+g.diasFechados.join(', ')+'.');
+ toast('Dias fechados salvos: '+esc(g.diasFechados.join(', ')),'ok');}
+function testarBloco(j){const b=academias[atual].grade.blocos[j];tocarTeste(b);}
+function testarProximo(){const p=proximoBloco(academias[atual].grade);
+ if(!p)return toast('Nenhum bloco na grade pra testar.','warn');tocarTeste(p.bloco);}
+function tocarTeste(b){pararTeste();
+ if(!b.url)return toast('Esse bloco não tem endereço de MP3.','warn');
+ audioTeste=new Audio(b.url);
+ audioTeste.onended=()=>log('Teste terminou: '+b.nome,'ok');
+ audioTeste.onerror=()=>{log('Erro ao tocar no teste: '+b.nome+' — confere o endereço.','bad');
+  toast('Não consegui tocar "'+esc(b.nome)+'". Confere o endereço do MP3.','bad');};
+ audioTeste.play().then(()=>{log('Testando agora: '+b.hora+' — '+b.nome,'info');
+  toast('▶ Testando: '+esc(b.nome),'ok');})
+ .catch(()=>toast('O navegador barrou o teste. Toca de novo no botão.','warn'));}
+function pararTeste(){if(audioTeste){audioTeste.pause();audioTeste=null;}}
+function diagnosticar(){const r=academias[atual],g=r.grade,v=validar(g);
+ log('Conferência de '+r.nome+': '+g.blocos.length+' blocos, '
+  +g.blocos.filter(b=>tipo(b).includes('única')).length+' de hora única, '
+  +g.blocos.filter(b=>tipo(b)==='aviso sazonal').length+' sazonais, '
+  +v.erros.length+' erro(s), '+v.avisos.length+' aviso(s).',v.erros.length?'bad':'ok');
+ v.erros.forEach(e=>log(e,'bad'));v.avisos.forEach(a=>log(a,'warn'));
+ const semUrl=g.blocos.filter(b=>!b.url).length;
+ if(semUrl)log(semUrl+' bloco(s) sem endereço de MP3.','warn');
+ toast(v.erros.length?'Conferência achou '+v.erros.length+' erro(s) — vê o registro.':'✅ Conferência limpa: '+g.blocos.length+' blocos, avisos únicos no lugar.',
+  v.erros.length?'bad':'ok');abrir(atual);}
+function simularQueda(){const f=document.getElementById('player-frame');
+ log('Queda simulada: recarregando o player de teste...','warn');
+ if(f)f.src=f.src;
+ setTimeout(()=>log('Player de teste recarregado. Na academia, confere se voltou a tocar.','ok'),1200);
+ toast('⚡ Queda simulada: player recarregando.','warn');}
 function baixar(i){const r=academias[i];const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(r.grade,null,1)],{type:'application/json'}));
- a.download=r.slug+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();msg('Backup baixado: '+a.download,'ok');}
-function subir(i,input){const f=input.files[0];if(!f)return;const r=academias[i];
- f.text().then(t=>{let g;try{g=JSON.parse(t)}catch(e){return msg('Arquivo não é JSON válido.','erro')}
-  if(!g.blocos)return msg('JSON sem blocos de inserção — não troquei nada.','erro');
+ a.download=r.slug+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+ log('Backup baixado: '+a.download,'ok');toast('Backup baixado: '+esc(a.download),'ok');}
+function copiarJson(){const r=academias[atual];
+ navigator.clipboard.writeText(JSON.stringify(r.grade,null,1))
+ .then(()=>toast('JSON copiado.','ok')).catch(()=>toast('Não consegui copiar — usa o baixar backup.','warn'));}
+function importarArquivo(f){if(!f||atual==null)return;const r=academias[atual];
+ f.text().then(t=>{let g;try{g=JSON.parse(t)}catch(e){return toast('Arquivo não é JSON válido. Nada mudou.','bad')}
+  if(!g.blocos||!Array.isArray(g.blocos))return toast('JSON sem blocos de inserção — não troquei nada.','bad');
+  impPendente={grade:g,nomeArquivo:f.name};
   const v=validar(g);
-  if(!confirm('Prévia do backup: '+g.blocos.length+' blocos, rádio "'+(g.radio||'?')+'".'+(v.erros.length?'\n\nERROS:\n'+v.erros.join('\n'):'')+'\n\nTrocar a grade de teste por esta?'))return msg('Upload cancelado, nada mudou.','aviso');
-  r.historico.push(JSON.stringify(r.grade));r.grade=g;r.rascunho=true;telaLista();msg('Backup carregado ('+g.blocos.length+' blocos) como rascunho. Publica pra valer.','ok');});}
+  const novos=g.blocos.filter(b=>!r.grade.blocos.some(x=>x.nome===b.nome&&x.hora===b.hora&&x.url===b.url)).length;
+  document.getElementById('modal').innerHTML='<h3>Importar backup</h3><div class="sub">'+esc(f.name)+'</div>'
+   +'<div class="imp-resumo">'
+   +'<div class="imp-linha"><span>Rádio</span><b>'+esc(g.radio||'(sem nome)')+'</b></div>'
+   +'<div class="imp-linha"><span>Blocos</span><b>'+g.blocos.length+' inserções ('+novos+' novas pra mesclar)</b></div>'
+   +'<div class="imp-linha"><span>Stream</span><b>'+esc(g.stream||'(sem stream)')+'</b></div>'
+   +'<div class="imp-linha"><span>Sazonal</span><b>'+esc(g.sazonal?(g.sazonal.nome+' até '+g.sazonal.fim):'nenhum')+'</b></div>'
+   +'<div class="imp-linha"><span>Grade atual</span><b>'+r.grade.blocos.length+' blocos em '+esc(r.nome)+'</b></div></div>'
+   +(v.erros.length?'<div class="imp-aviso">⚠️ Esse backup tem erro:<br>'+v.erros.map(esc).join('<br>')+'</div>':'')
+   +'<button class="btn btn-perigo" onclick="confirmarImportacao(\'substituir\')">Substituir tudo</button>'
+   +'<button class="btn btn-verde" onclick="confirmarImportacao(\'mesclar\')">Mesclar (só blocos novos)</button>'
+   +'<button class="btn" onclick="fecharModal()">Cancelar</button>'
+   +'<p style="color:var(--dim);font-size:12px;margin-top:12px;line-height:1.6">Substituir troca a grade inteira. Mesclar acrescenta só os blocos que ainda não existem, sem duplicar. Os dois têm desfazer.</p>';
+  document.getElementById('modal-bg').classList.add('on');});}
+function fecharModal(){document.getElementById('modal-bg').classList.remove('on');impPendente=null;}
+function confirmarImportacao(modo){if(!impPendente)return;const r=academias[atual],g=impPendente.grade;
+ snapshot('importar backup ('+modo+')');
+ if(modo==='substituir'){r.grade=g;}
+ else{const novos=g.blocos.filter(b=>!r.grade.blocos.some(x=>x.nome===b.nome&&x.hora===b.hora&&x.url===b.url));
+  r.grade.blocos=r.grade.blocos.concat(novos);
+  r.grade.blocos.sort((a,b)=>a.hora.localeCompare(b.hora));}
+ const v=validar(r.grade);
+ if(v.erros.length){desfazer();fecharModal();
+  return toast('Importação barrada:<br>'+esc(v.erros.join('<br>')),'bad');}
+ fecharModal();selecionados.clear();
+ mexer('Backup importado ('+modo+'): grade com '+r.grade.blocos.length+' blocos.');
+ toast('Backup importado ('+modo+'): '+r.grade.blocos.length+' blocos.','ok',{rotulo:'Desfazer',fn:desfazer});}
 // PUBLICAR: nesta versão de teste grava e confere LOCAL (localStorage).
 // O envio de verdade ao GitHub entra na etapa do motor Apps Script,
 // com a chave guardada só no motor — nunca neste HTML público.
 function publicar(i){const r=academias[i];const v=validar(r.grade);
- if(v.erros.length)return msg('Não publiquei:<br>'+v.erros.join('<br>'),'erro');
+ if(v.erros.length){log('Publicar barrado: '+v.erros[0],'bad');
+  return toast('Não publiquei:<br>'+esc(v.erros.join('<br>')),'bad');}
  const backup=localStorage.getItem('acad-'+r.slug);
  if(backup)r.historico.push(backup);
  const novo=JSON.stringify(r.grade);
  localStorage.setItem('acad-'+r.slug,novo);
  const relido=JSON.parse(localStorage.getItem('acad-'+r.slug));
- if(relido.blocos.length!==r.grade.blocos.length)return msg('Conferência falhou — grade antiga mantida.','erro');
- r.rascunho=false;telaLista();
- msg('Publicado e conferido (teste local) às '+new Date().toLocaleTimeString('pt-BR')+': '+relido.blocos.length+' blocos. '+(r.historico.length?'<button class="sec" onclick="voltar('+i+')">Voltar para a anterior</button>':''),'ok');}
+ if(relido.blocos.length!==r.grade.blocos.length){
+  log('Conferência do publicar falhou — grade antiga mantida.','bad');
+  return toast('Conferência falhou — grade antiga mantida.','bad');}
+ r.rascunho=false;salvarRascunho(r);
+ log('Publicado e conferido (teste local): '+relido.blocos.length+' blocos em '+r.nome+'.','ok');
+ if(atual===i)abrir(i);else telaLista();
+ toast('🚀 Publicado e conferido (teste local) às '+new Date().toLocaleTimeString('pt-BR')+': '+relido.blocos.length+' blocos.','ok',
+  r.historico.length?{rotulo:'Voltar',fn:()=>voltar(i)}:null);}
 function voltar(i){const r=academias[i];const ant=r.historico.pop();if(!ant)return;
- r.grade=JSON.parse(ant);localStorage.setItem('acad-'+r.slug,ant);r.rascunho=false;telaLista();
- msg('Voltou para a grade anterior ('+r.grade.blocos.length+' blocos), conferida.','ok');}
+ r.grade=JSON.parse(ant);localStorage.setItem('acad-'+r.slug,ant);
+ r.rascunho=false;salvarRascunho(r);
+ log('Voltou para a grade anterior de '+r.nome+' ('+r.grade.blocos.length+' blocos).','warn');
+ if(atual===i)abrir(i);else telaLista();
+ toast('Voltou para a grade anterior ('+r.grade.blocos.length+' blocos), conferida.','ok');}
 inicio();
 </script></body></html>

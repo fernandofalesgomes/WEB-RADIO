@@ -1,6 +1,36 @@
-AGENDADOR PRO ACADEMIAS — PAINEL DE TESTE (Power House Pro) — 27/12/2026
+AGENDADOR ESTÚDIO ACADEMIAS — PAINEL DE TESTE (Power House Pro) — 27/12/2026
 Nada no ar foi tocado: grade, player, blog e painel DuVox da Power House intocados.
 A grade Pro é cópia da atual do GitHub (93 blocos, com aviso de Réveillon 24x).
+Nome do painel: Agendador Estúdio Academias.
+
+VISUAL NOVO (27/12/2026)
+Cartões numerados, botões coloridos, topo com selo de teste — cara
+profissional inspirada no código que o Fernando mandou, mantendo as
+funções nossas: cadastro de várias academias, grade em JSON, travas,
+sazonal com validade, dias fechados, publicar com conferência/voltar.
+Sem links de exemplo de terceiros e sem senha/token no código.
+
+OS 8 CARTÕES (abrindo uma academia)
+1. Identidade: nome, cor, stream, pasta GitHub + conferência da grade.
+2. Régua das 24 horas: um ponto por inserção (âmbar = 🕐 hora única,
+   roxo = sazonal), agulha do agora, próximo bloco com contagem.
+   Clicar num ponto acha o bloco na lista.
+3. Grade de inserções: adicionar, buscar, ordenar por hora/nome,
+   filtro madrugada/manhã/tarde/noite, selecionar vários e apagar,
+   editar hora/nome/endereço, testar ▶, duplicar ⧉, apagar 🗑,
+   desfazer ↩. Duplicar ou mover aviso de hora única é BARRADO.
+4. Aviso sazonal com data de início/fim.
+5. Dias fechados (um por linha, AAAA-MM-DD).
+6. Player de teste embutido + testar próximo bloco agora + parar.
+7. Diagnóstico: contagens, rodar conferência, simular queda, registro.
+8. Backup e publicar: baixar JSON, copiar JSON, importar com resumo
+   (substituir tudo ou mesclar só blocos novos, os dois com desfazer,
+   clique ou arrastar o arquivo), publicar com voltar.
+
+RASCUNHO SALVANDO SOZINHO
+Toda mexida salva o rascunho no navegador e ele volta ao reabrir o
+painel, marcado como rascunho. Limpar o navegador apaga o rascunho —
+o backup JSON continua sendo a cópia de verdade.
 
 LÓGICA DE ACADEMIA (diferente das rádios indoor de programa)
 - Playlist única de músicas no stream + inserções por hora. Sem programa.
@@ -14,13 +44,10 @@ LÓGICA DE ACADEMIA (diferente das rádios indoor de programa)
   regra: não toca em dia de academia fechada (31/12 e 01/01 cadastrados).
 
 ARQUIVOS (pasta painel-academias-teste/)
-- painel.html — cadastro de academia (nome, cor, stream, pasta GitHub),
-  grade de inserções por hora (editar hora com validação, apagar,
-  adicionar), aviso sazonal com datas, dias fechados, backup
-  download/upload JSON com prévia e confirmação, publicar com
-  backup→confere→voltar.
+- painel.html — Agendador Estúdio Academias (teste).
 - power-house-pro/grade.json (93 blocos) + player.html (mesmo motor
   v3.6, azul #1e90ff, nome "Power House Pro — TESTE" visível).
+- ANALISE-CODIGO-FERNANDO.txt — análise do código enviado por ele.
 
 PUBLICAR NO GITHUB (pasta nova de teste, sem tocar nas atuais)
 Subir a pasta inteira como painel-academias-teste/ no repo
