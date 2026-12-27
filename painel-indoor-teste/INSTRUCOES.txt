@@ -1,0 +1,32 @@
+PAINEL INDOOR — TESTE (Firmeza Pro / César Pro / Brito Pro) — 27/12/2026
+Nada que está no ar foi tocado: grades, players e blogs atuais intocados.
+As 3 grades Pro são cópias das atuais do GitHub (só nome/versão mudaram).
+
+ARQUIVOS (pasta painel-indoor-teste/)
+- painel.html — painel com as 5 telas: minhas rádios, cadastro, grade por
+  dia (Seg–Sex / Sábado / Domingo, editar hora/nome/entrada, apagar,
+  adicionar, copiar dia), backup download/upload JSON com confirmação,
+  publicar com conferência e voltar (histórico até 10).
+- firmeza-pro/grade.json (288 blocos) + player.html (ciano, "FIRMEZA PRO — TESTE")
+- cesar-pro/grade.json (283 blocos) + player.html (vermelho, "CÉSAR PRO — TESTE")
+- brito-pro/grade.json (282 blocos) + player.html (verde, "BRITO PRO — TESTE")
+Players são o mesmo motor leve atual, só apontando para os JSON Pro de teste.
+
+PUBLICAR NO GITHUB (pasta nova de teste, sem tocar nas atuais)
+Subir a pasta inteira como painel-indoor-teste/ no repo fernandofalesgomes/WEB-RADIO.
+Depois conferir:
+- https://fernandofalesgomes.github.io/WEB-RADIO/painel-indoor-teste/painel.html
+- .../painel-indoor-teste/firmeza-pro/player.html (idem cesar-pro, brito-pro)
+
+BLOG DE TESTE (webradiodetestecomercial.blogspot.com)
+Só no gadget visível. Colar este iframe (painel) ou trocar o endereço pelo
+player Pro que quiser ouvir:
+<iframe src="https://fernandofalesgomes.github.io/WEB-RADIO/painel-indoor-teste/painel.html" style="width:100%;height:900px;border:0"></iframe>
+Player exemplo:
+<iframe src="https://fernandofalesgomes.github.io/WEB-RADIO/painel-indoor-teste/firmeza-pro/player.html" style="width:100%;height:220px;border:0"></iframe>
+
+O QUE AINDA É SIMULADO
+O botão PUBLICAR grava e confere localmente (backup, gera, relê, compara,
+voltar). Enviar de verdade ao GitHub entra na etapa do motor Apps Script,
+com a chave guardada só no motor — nunca no HTML público. Nenhuma senha
+ou token neste pacote.

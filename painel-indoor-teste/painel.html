@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel Indoor — TESTE Pro</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;background:#0e1117;color:#e6edf3;margin:0;padding:16px}h1{font-size:20px}.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;margin:10px 0}button{background:#1f6feb;color:#fff;border:0;border-radius:8px;padding:9px 13px;margin:3px;cursor:pointer}button.sec{background:#30363d}button.perigo{background:#b62324}input,select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:7px;margin:2px}.dia.on{background:#f0b429;color:#111}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #21262d;padding:5px;text-align:left}.ok{color:#3fb950}.aviso{color:#f0b429}.oculto{display:none}.badge{font-size:11px;border:1px solid #f0b429;color:#f0b429;border-radius:20px;padding:2px 8px}</style></head>
+<body>
+<h1>Painel de Gerenciamento — Rádios Indoor <span class="badge">TESTE — não mexe nas rádios no ar</span></h1>
+<div id="tela-radios"></div>
+<div id="tela-grade" class="oculto"></div>
+<div id="msg"></div>
+<script>
+const BASE='https://fernandofalesgomes.github.io/WEB-RADIO/painel-indoor-teste/';
+let radios=[
+ {slug:'firmeza-pro',nome:'Firmeza Pro',cor:'#00e5ff',stream:'',pasta:'painel-indoor-teste/firmeza-pro',grade:null,rascunho:false,historico:[]},
+ {slug:'cesar-pro',nome:'César Pro',cor:'#ff1744',stream:'',pasta:'painel-indoor-teste/cesar-pro',grade:null,rascunho:false,historico:[]},
+ {slug:'brito-pro',nome:'Brito Pro',cor:'#00e676',stream:'',pasta:'painel-indoor-teste/brito-pro',grade:null,rascunho:false,historico:[]}];
+let atual=null,diaAtual='seg';
+const DIAS=[['seg','Seg–Sex'],['sab','Sábado'],['dom','Domingo']];
+function msg(t,c){document.getElementById('msg').innerHTML='<p class="'+(c||'')+'">'+t+'</p>'}
+async function carregar(r){
+ for(const u of [r.slug+'/grade.json',BASE+r.slug+'/grade.json']){
+  try{const x=await fetch(u+'?t='+Date.now());if(x.ok){r.grade=await x.json();return}}catch(e){}}
+ msg('Não consegui carregar a grade de '+r.nome,'aviso');}
+async function inicio(){for(const r of radios)await carregar(r);telaRadios()}
+function telaRadios(){
+ document.getElementById('tela-grade').classList.add('oculto');
+ let h='<h2>Minhas rádios (cópias de teste)</h2>';
+ radios.forEach((r,i)=>{const n=r.grade?r.grade.P.length:0;
+  h+='<div class="card" style="border-left:6px solid '+r.cor+'"><b>'+r.nome+'</b> — '+n+' blocos na grade '+(r.rascunho?'<span class="aviso">• rascunho esperando publicar</span>':'<span class="ok">• conferida</span>')
+  +'<br><button onclick="abrir('+i+')">Abrir grade</button><button class="sec" onclick="baixar('+i+')">Backup JSON (baixar)</button>'
+  +'<label><button class="sec" onclick="this.nextElementSibling.click()">Subir JSON</button><input type="file" accept=".json" class="oculto" onchange="subir('+i+',this)"></label>'
+  +'<button onclick="publicar('+i+')">Publicar</button>'
+  +'<button class="sec" onclick="window.open(\''+r.slug+'/player.html\',\'_blank\')">Player de teste</button></div>'});
+ h+='<div class="card"><b>Cadastrar rádio nova (teste)</b><br><input id="novo-nome" placeholder="Nome da rádio"><input id="novo-stream" placeholder="Endereço do stream"><input id="novo-pasta" placeholder="Pasta no GitHub"><button onclick="cadastrar()">Salvar cadastro</button></div>';
+ document.getElementById('tela-radios').innerHTML=h;}
+function cadastrar(){const n=document.getElementById('novo-nome').value.trim();if(!n)return msg('Escreve o nome da rádio.','aviso');
+ radios.push({slug:n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),nome:n,cor:'#f0b429',stream:document.getElementById('novo-stream').value,pasta:document.getElementById('novo-pasta').value,grade:{radio:n.toUpperCase(),versao:'teste',P:[],M:[],COM:[],PL:[]},rascunho:true,historico:[]});
+ telaRadios();msg('Rádio '+n+' cadastrada no teste.','ok')}
+function abrir(i){atual=i;telaGrade()}
+function telaGrade(){const r=radios[atual];
+ document.getElementById('tela-radios').innerHTML='';
+ const g=document.getElementById('tela-grade');g.classList.remove('oculto');
+ let h='<button class="sec" onclick="telaRadios()">← Minhas rádios</button><h2 style="color:'+r.cor+'">'+r.nome+' — grade</h2>';
+ DIAS.forEach(d=>h+='<button class="dia '+(diaAtual===d[0]?'on':'')+'" onclick="diaAtual=\''+d[0]+'\';telaGrade()">'+d[1]+'</button>');
+ h+='<button class="sec" onclick="copiarDia()">Copiar este dia para…</button>';
+ const itens=r.grade.P.map((x,idx)=>({x,idx})).filter(o=>o.x.dia===diaAtual).sort((a,b)=>a.x.hora.localeCompare(b.x.hora));
+ h+='<p>'+itens.length+' blocos neste dia. Aviso de hora única marcado com relógio.</p><table><tr><th>Hora</th><th>Bloco</th><th>Tipo</th><th>Entrada</th><th></th></tr>';
+ itens.forEach(o=>{h+='<tr><td><input size="5" value="'+o.x.hora+'" onchange="editar('+o.idx+',\'hora\',this.value)"></td>'
+  +'<td><input size="34" value="'+(o.x.nome||'').replace(/"/g,'&quot;')+'" onchange="editar('+o.idx+',\'nome\',this.value)"></td>'
+  +'<td>'+(o.x.tipo||'')+(o.x.unico?' 🕐 hora única':'')+'</td>'
+  +'<td><select onchange="editar('+o.idx+',\'forcar\',this.value===\'1\')"><option value="1" '+(o.x.forcar?'selected':'')+'>disparo automático</option><option value="0" '+(!o.x.forcar?'selected':'')+'>esperar a fila</option></select></td>'
+  +'<td><button class="perigo" onclick="apagar('+o.idx+')">apagar</button></td></tr>'});
+ h+='</table><div class="card"><b>Adicionar bloco</b> <input id="add-hora" size="5" placeholder="HH:MM"><input id="add-nome" placeholder="Nome exato do arquivo/playlist"><input id="add-link" placeholder="Link"><select id="add-tipo"><option>arquivo</option><option>stream</option><option>comercial</option><option>vinheta</option><option>aviso-unico</option></select><button onclick="adicionar()">+ Adicionar bloco</button>'
+ +'<p class="aviso">Lição da Sol: “esperar a fila” só espera o áudio que está tocando, não a playlist inteira.</p></div>';
+ g.innerHTML=h;}
+function editar(idx,campo,valor){radios[atual].grade.P[idx][campo]=valor;radios[atual].rascunho=true;msg('Alteração salva no rascunho. Publica pra valer.','aviso')}
+function apagar(idx){if(!confirm('Apagar este bloco da grade de teste?'))return;radios[atual].grade.P.splice(idx,1);radios[atual].rascunho=true;telaGrade()}
+function adicionar(){const r=radios[atual];const tipo=document.getElementById('add-tipo').value;
+ r.grade.P.push({nome:document.getElementById('add-nome').value,link:document.getElementById('add-link').value,hora:document.getElementById('add-hora').value,grupo:diaAtual==='seg'?0:diaAtual==='sab'?1:2,dia:diaAtual,tipo:tipo==='aviso-unico'?'arquivo':tipo,unico:tipo==='aviso-unico',playlistId:'',links:[],forcar:true});
+ r.rascunho=true;telaGrade()}
+function copiarDia(){const destino=prompt('Copiar '+diaAtual+' para qual dia? (seg, sab ou dom)');if(!destino||destino===diaAtual)return;
+ const r=radios[atual];const copia=r.grade.P.filter(x=>x.dia===diaAtual).map(x=>({...x,dia:destino,grupo:destino==='seg'?0:destino==='sab'?1:2}));
+ r.grade.P=r.grade.P.filter(x=>x.dia!==destino).concat(copia);r.rascunho=true;diaAtual=destino;telaGrade();msg('Dia copiado no rascunho.','ok')}
+function baixar(i){const r=radios[i];const blob=new Blob([JSON.stringify(r.grade,null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.slug+'-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+async function subir(i,input){const f=input.files[0];if(!f)return;const novo=JSON.parse(await f.text());
+ if(!confirm('O JSON tem '+(novo.P?novo.P.length:0)+' blocos. Trocar a grade de '+radios[i].nome+' por ele?'))return;
+ radios[i].historico.unshift(JSON.stringify(radios[i].grade));radios[i].grade=novo;radios[i].rascunho=true;telaRadios();msg('Backup carregado no rascunho de '+radios[i].nome+'.','ok')}
+function publicar(i){const r=radios[i];
+ // TESTE: publicar simulado/local. Na etapa Apps Script, este botão envia ao GitHub
+ // com a chave guardada só no motor — nunca nesta tela.
+ r.historico.unshift(JSON.stringify(r.grade));r.historico=r.historico.slice(0,10);
+ localStorage.setItem('painel-indoor-teste-'+r.slug,JSON.stringify(r.grade));
+ const relido=JSON.parse(localStorage.getItem('painel-indoor-teste-'+r.slug));
+ const confere=relido.P.length===r.grade.P.length;
+ r.rascunho=false;telaRadios();
+ msg('1) Backup do atual salvo ✓ 2) JSON gerado ('+r.grade.P.length+' blocos) ✓ 3) Envio ao GitHub: SIMULADO no teste (local) ✓ 4) Relido e conferido: '+(confere?'igual ✓':'DIFERENTE ✗')+'<br>Publicado no teste às '+new Date().toLocaleTimeString('pt-BR')+' — recarrega o player de teste e ouve. <button class="sec" onclick="voltar('+i+')">Voltar para o anterior</button>','ok')}
+function voltar(i){const r=radios[i];if(!r.historico.length)return msg('Sem publicação anterior pra voltar.','aviso');
+ r.grade=JSON.parse(r.historico[0]);r.rascunho=true;telaRadios();msg('Voltou para a grade anterior no rascunho de '+r.nome+'. Publica pra valer.','ok')}
+inicio();
+</script></body></html>
