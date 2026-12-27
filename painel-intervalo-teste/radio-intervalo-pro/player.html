@@ -19,7 +19,7 @@ button svg{width:44px;height:44px;fill:#111}
 <script>
 'use strict';
 /* Agendador Pro Intervalo — player de TESTE.
-   Modelo: stream tocando; a cada intervaloMin, fade out do stream,
+   Modelo: stream tocando; a cada intervalo do turno atual (manhã/tarde/noite), fade out do stream,
    toca a(s) inserção(ões) na ordem e volta com fade in já no PRÓXIMO
    stream do rodízio (cada stream = um estilo), mixando sob a cauda da
    última inserção pra não ficar buraco.
@@ -29,9 +29,10 @@ button svg{width:44px;height:44px;fill:#111}
    fora do iPhone = fade por volume. */
 const qs=new URLSearchParams(location.search);
 const GRADE_URL=qs.get('grade')||'grade.json';
-const VERSAO='intervalo v1.0-teste';
+const VERSAO='intervalo v1.1-teste (turnos)';
 let grade=null,tocando=false,inserindo=false,inserindoDesde=0;
 let indiceStream=0,proximaInsercaoEm=0,avisoUnicoDisparado='';
+let ultimaInsercaoFim=0,turnoVigente='';
 let volumeOk=true,desbloqueioConcluido=false;
 const ehIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||
   (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -53,13 +54,33 @@ function dentroJanela(d=new Date()){
   const ini=minutos(grade.janela.inicio),fim=minutos(grade.janela.fim);
   return ini<=fim?(agora>=ini&&agora<fim):(agora>=ini||agora<fim);
 }
+/* Turnos: manhã/tarde/noite, cada um com início/fim e intervalo próprio.
+   Sem turnos na grade, vale o intervaloMin único (compatibilidade). */
+function turnoAtual(d=new Date()){
+  const turnos=(grade&&grade.turnos)||[];
+  if(!turnos.length)return{nome:'',intervaloMin:grade?grade.intervaloMin||15:15};
+  const agora=d.getHours()*60+d.getMinutes();
+  for(const t of turnos){
+    const ini=minutos(t.inicio),fim=minutos(t.fim);
+    const dentro=ini<=fim?(agora>=ini&&agora<fim):(agora>=ini||agora<fim);
+    if(dentro)return t;
+  }
+  return turnos[turnos.length-1];
+}
+function intervaloAtualMin(){return Math.max(1,Number(turnoAtual().intervaloMin)||grade.intervaloMin||15)}
+function agendarProxima(desde=Date.now()){
+  ultimaInsercaoFim=desde;
+  turnoVigente=turnoAtual().nome||'';
+  proximaInsercaoEm=desde+intervaloAtualMin()*60000;
+}
 function urlLimpa(u){return String(u||'').replace(/([?&])dl=1\b/,'$1raw=1')}
 function fmtRestante(ms){const s=Math.max(0,Math.round(ms/1000));
   return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function statusAoVivo(){
   const s=streamAtual();if(!s)return;
-  status('Ao vivo · '+s.nome+' · próxima inserção em '+
-    fmtRestante(proximaInsercaoEm-Date.now())+' · '+VERSAO);
+  const t=turnoAtual();
+  status('Ao vivo · '+s.nome+(t.nome?' · turno '+t.nome+' (a cada '+intervaloAtualMin()+' min)':'')+
+    ' · próxima inserção em '+fmtRestante(proximaInsercaoEm-Date.now())+' · '+VERSAO);
 }
 async function carregarGrade(){
   try{
@@ -73,8 +94,9 @@ async function carregarGrade(){
     document.documentElement.style.setProperty('--cor',grade.cor||'#f59e0b');
     $('nome').textContent=grade.radio||'';
     $('nome').hidden=!grade.mostrarNome;
-    if(primeira&&!tocando)status('Pronto para tocar · intervalo de '+
-      (grade.intervaloMin||15)+' min · '+streamsAtivos().length+' estilos no rodízio · '+VERSAO);
+    if(primeira&&!tocando){const t=turnoAtual();
+      status('Pronto para tocar · '+(t.nome?'turno '+t.nome+', inserção a cada '+intervaloAtualMin()+' min':'intervalo de '+intervaloAtualMin()+' min')+
+      ' · '+streamsAtivos().length+' estilos no rodízio · '+VERSAO);}
   }catch(e){
     status(grade?'Grade nova falhou; mantendo a anterior':'Erro ao carregar a grade: '+e.message);
   }
@@ -247,7 +269,7 @@ async function tocarFila(blocos){
   }catch(e){
   }finally{
     inserindo=false;
-    proximaInsercaoEm=Date.now()+(grade.intervaloMin||15)*60000;
+    agendarProxima();
     if(tocando){
       retomarStream();
       if(promessaRetomada)await promessaRetomada;
@@ -275,7 +297,7 @@ function conferir(){
       if(s&&stream.src!==urlLimpa(s.url))stream.src=urlLimpa(s.url);
       if(stream.paused){const p=stream.play();if(p&&p.catch)p.catch(()=>{})}
       if(volumeOk)stream.volume=grade.volume??1;
-      proximaInsercaoEm=Date.now()+(grade.intervaloMin||15)*60000;
+      agendarProxima();
       statusAoVivo();
     }
     return;
@@ -283,7 +305,7 @@ function conferir(){
   if(!dentroJanela()){
     if(!stream.paused)try{stream.pause()}catch(e){}
     status('Fora da janela de funcionamento ('+grade.janela.inicio+'–'+grade.janela.fim+') · '+VERSAO);
-    proximaInsercaoEm=Date.now()+(grade.intervaloMin||15)*60000;
+    agendarProxima();
     return;
   }
   if(stream.paused&&!conferir.religando){
@@ -301,6 +323,14 @@ function conferir(){
     if(s){stream.src=urlLimpa(s.url);try{stream.load()}catch(e){}
       const p=stream.play();if(p&&p.catch)p.catch(()=>{});
       if(volumeOk&&stream.volume===0)fade(stream,grade.volume??1,grade.fadeMs||1200);}
+  }
+  /* Virou o turno: próximo intervalo já segue a regra nova, sem cortar
+     inserção em andamento (só recalcula a contagem a partir do fim da
+     última inserção; se já venceu pela regra nova, dispara em seguida). */
+  const tAgora=turnoAtual();
+  if((tAgora.nome||'')!==turnoVigente){
+    turnoVigente=tAgora.nome||'';
+    if(ultimaInsercaoFim)proximaInsercaoEm=Math.max(Date.now()+3000,ultimaInsercaoFim+intervaloAtualMin()*60000);
   }
   /* Aviso de hora única 🕐: uma vez no dia, na hora dele. */
   const au=grade.avisoUnico;
@@ -342,7 +372,7 @@ $('btn').onclick=()=>{
   try{stream.volume=dentroJanela()?(grade.volume??1):0}catch(e){}
   const p=stream.play();
   tocando=true;ultimoAvancoStream=Date.now();
-  proximaInsercaoEm=Date.now()+(grade.intervaloMin||15)*60000;
+  agendarProxima();
   $('btn').innerHTML=stopSvg;statusAoVivo();
   if(p&&p.catch)p.catch(e=>{
     tocando=false;$('btn').innerHTML=playSvg;
