@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rádio Intervalo Pro — TESTE (Agendador Pro Intervalo)</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;font-family:system-ui,sans-serif;color:#fff}
+.card{width:min(92vw,440px);padding:28px;border:2px solid var(--cor,#f59e0b);border-radius:20px;box-shadow:0 0 24px var(--cor,#f59e0b);text-align:center;background:#1b1b1b}
+button{width:96px;height:96px;border-radius:50%;border:0;background:var(--cor,#f59e0b);cursor:pointer}
+button svg{width:44px;height:44px;fill:#111}
+#status{font-size:14px;line-height:1.5;color:#ddd}
+.badge{font-size:11px;border:1px solid #f59e0b;color:#f59e0b;border-radius:20px;padding:2px 8px}
+</style></head><body>
+<main class="card">
+  <span class="badge">TESTE — inserção por intervalo + rodízio de streams</span>
+  <h1 id="nome" hidden></h1>
+  <button id="btn" aria-label="Tocar ou parar"></button>
+  <p id="status">Carregando grade…</p>
+</main>
+<script>
+'use strict';
+/* Agendador Pro Intervalo — player de TESTE.
+   Modelo: stream tocando; a cada intervaloMin, fade out do stream,
+   toca a(s) inserção(ões) na ordem e volta com fade in já no PRÓXIMO
+   stream do rodízio (cada stream = um estilo), mixando sob a cauda da
+   última inserção pra não ficar buraco.
+   Fade/resume/desbloqueio reaproveitados do player Power House v3.6:
+   iPhone = play imediato no clique, pausa o stream na inserção (mutar
+   já falhou), desbloqueia o elemento da inserção com silêncio no gesto;
+   fora do iPhone = fade por volume. */
+const qs=new URLSearchParams(location.search);
+const GRADE_URL=qs.get('grade')||'grade.json';
+const VERSAO='intervalo v1.0-teste';
+let grade=null,tocando=false,inserindo=false,inserindoDesde=0;
+let indiceStream=0,proximaInsercaoEm=0,avisoUnicoDisparado='';
+let volumeOk=true,desbloqueioConcluido=false;
+const ehIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let retomadaSeq=0,garantindoRetomada=false;
+let ultimoTempoStream=-1,ultimoAvancoStream=Date.now(),ultimaReconexaoStream=0;
+const stream=new Audio();stream.preload='auto';
+const insercao=new Audio();insercao.preload='auto';
+const $=id=>document.getElementById(id);
+const playSvg='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const stopSvg='<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
+$('btn').innerHTML=playSvg;
+function status(t){$('status').textContent=t}
+function streamsAtivos(){return (grade.streams||[]).filter(s=>s.ativo!==false&&s.url)}
+function streamAtual(){const l=streamsAtivos();return l.length?l[indiceStream%l.length]:null}
+function minutos(hhmm){const[h,m]=String(hhmm).split(':').map(Number);return h*60+m}
+function dentroJanela(d=new Date()){
+  if(!grade||!grade.janela)return true;
+  const agora=d.getHours()*60+d.getMinutes();
+  const ini=minutos(grade.janela.inicio),fim=minutos(grade.janela.fim);
+  return ini<=fim?(agora>=ini&&agora<fim):(agora>=ini||agora<fim);
+}
+function urlLimpa(u){return String(u||'').replace(/([?&])dl=1\b/,'$1raw=1')}
+function fmtRestante(ms){const s=Math.max(0,Math.round(ms/1000));
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function statusAoVivo(){
+  const s=streamAtual();if(!s)return;
+  status('Ao vivo · '+s.nome+' · próxima inserção em '+
+    fmtRestante(proximaInsercaoEm-Date.now())+' · '+VERSAO);
+}
+async function carregarGrade(){
+  try{
+    const sep=GRADE_URL.includes('?')?'&':'?';
+    const r=await fetch(GRADE_URL+sep+'t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const nova=await r.json();
+    if(!Array.isArray(nova.streams)||!nova.streams.length)throw new Error('grade sem streams');
+    const primeira=!grade;
+    grade=nova;
+    document.documentElement.style.setProperty('--cor',grade.cor||'#f59e0b');
+    $('nome').textContent=grade.radio||'';
+    $('nome').hidden=!grade.mostrarNome;
+    if(primeira&&!tocando)status('Pronto para tocar · intervalo de '+
+      (grade.intervaloMin||15)+' min · '+streamsAtivos().length+' estilos no rodízio · '+VERSAO);
+  }catch(e){
+    status(grade?'Grade nova falhou; mantendo a anterior':'Erro ao carregar a grade: '+e.message);
+  }
+}
+let fadeSeq=0;
+function fade(audio,para,ms){
+  if(!volumeOk){try{audio.volume=para}catch(e){}return Promise.resolve()}
+  const meu=++fadeSeq,de=audio.volume,t0=Date.now();
+  return new Promise(ok=>{
+    const iv=setInterval(()=>{
+      if(meu!==fadeSeq){clearInterval(iv);ok();return}
+      const p=ms>0?Math.min(1,(Date.now()-t0)/ms):1;
+      audio.volume=Math.min(1,Math.max(0,de+(para-de)*p));
+      if(p>=1){clearInterval(iv);audio.volume=para;ok()}
+    },50);
+  });
+}
+function silencioDataUri(){
+  const sr=8000,n=Math.floor(sr*0.3),bytes=new Uint8Array(44+n);
+  const v=new DataView(bytes.buffer);
+  const txt=(off,s)=>{for(let i=0;i<s.length;i++)bytes[off+i]=s.charCodeAt(i)};
+  txt(0,'RIFF');v.setUint32(4,36+n,true);txt(8,'WAVE');txt(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);
+  v.setUint16(34,8,true);txt(36,'data');v.setUint32(40,n,true);
+  bytes.fill(128,44);
+  let bin='';for(const b of bytes)bin+=String.fromCharCode(b);
+  return 'data:audio/wav;base64,'+btoa(bin);
+}
+function desbloquearInsercao(){
+  desbloqueioConcluido=false;
+  insercao.loop=false;insercao.muted=false;
+  try{insercao.volume=1}catch(e){}
+  insercao.src=silencioDataUri();
+  insercao.onended=()=>{desbloqueioConcluido=true};
+  const p=insercao.play();
+  if(p&&p.then)p.then(()=>{desbloqueioConcluido=true}).catch(()=>{});
+}
+function detectarVolume(){
+  try{const antes=stream.volume;stream.volume=0.123;
+    const ok=Math.abs(stream.volume-0.123)<0.01;stream.volume=antes;return ok;
+  }catch(e){return false}
+}
+let cancelarBloco=null,ultimoErroInsercao='';
+function tocarBloco(url,el,aoPertoDoFim,antesDoFimSeg){
+  return new Promise(ok=>{
+    let feito=false,tocou=false,tentativas=0,retryAgendado=false,pertoAvisado=false;
+    let ultimoTempo=-1,ultimoAvanco=Date.now(),inicio=Date.now();
+    const fim=resultado=>{if(feito)return;feito=true;
+      clearInterval(vigia);cancelarBloco=null;
+      el.onended=el.onerror=el.onabort=el.ontimeupdate=null;
+      try{el.pause()}catch(e){}
+      ok(resultado)};
+    const agendarRetry=()=>{
+      if(feito||retryAgendado)return;
+      if(!tocando||tentativas>=2){fim(tocou);return}
+      retryAgendado=true;
+      setTimeout(()=>{retryAgendado=false;ultimoAvanco=Date.now();tentar()},600);
+    };
+    const checarPertoDoFim=()=>{
+      if(pertoAvisado||!aoPertoDoFim)return;
+      const dur=el.duration;
+      if(isFinite(dur)&&dur>0&&el.currentTime>0.05&&(dur-el.currentTime)<=antesDoFimSeg){
+        pertoAvisado=true;try{aoPertoDoFim()}catch(e){}
+      }
+    };
+    el.ontimeupdate=checarPertoDoFim;
+    const vigia=setInterval(()=>{
+      checarPertoDoFim();
+      const agora=Date.now();
+      if(el.currentTime>0.05)tocou=true;
+      if(el.currentTime!==ultimoTempo){ultimoTempo=el.currentTime;ultimoAvanco=agora}
+      const dur=el.duration;
+      const teto=(isFinite(dur)&&dur>0)?(dur+15)*1000:180000;
+      if(agora-inicio>teto)fim(tocou);
+      else if(agora-ultimoAvanco>(tocou?15000:8000)){if(tocou)fim(true);else agendarRetry()}
+    },500);
+    cancelarBloco=()=>fim(false);
+    el.onended=()=>fim(true);
+    el.onerror=()=>{ultimoErroInsercao='erro de rede/arquivo';agendarRetry()};
+    el.onabort=agendarRetry;
+    function tentar(){
+      if(feito)return;
+      tentativas++;
+      el.loop=false;el.muted=false;
+      try{el.volume=(el===stream?(grade?.volume??1):1)}catch(e){}
+      if(el.src!==url)el.src=url;
+      else if(el.readyState<2){try{el.load()}catch(e){}}
+      const p=el.play();
+      if(p&&p.then)p.catch(e=>{ultimoErroInsercao=e.name||String(e);agendarRetry()});
+    }
+    tentar();
+  });
+}
+async function garantirRetomada(urlAlvo){
+  const seq=++retomadaSeq;garantindoRetomada=true;
+  const dormir=ms=>new Promise(r=>setTimeout(r,ms));
+  try{
+    if(stream.src!==urlAlvo){stream.src=urlAlvo;try{stream.load()}catch(e){}}
+    try{stream.muted=false}catch(e){}
+    if(volumeOk&&stream.volume===0)fade(stream,grade.volume??1,grade.fadeMs||1200);
+    let tempoInicio=stream.currentTime,ultimoAvanco=Date.now(),reconexoes=0;
+    for(let i=0;i<24;i++){
+      if(seq!==retomadaSeq||!tocando||inserindo)return;
+      if(stream.paused){
+        try{await stream.play()}catch(e){
+          if(reconexoes<2){reconexoes++;ultimaReconexaoStream=Date.now();
+            stream.src=urlAlvo;
+            try{stream.load();await stream.play()}catch(e2){}
+            tempoInicio=stream.currentTime;ultimoAvanco=Date.now();}
+        }
+      }
+      await dormir(500);
+      if(seq!==retomadaSeq||!tocando||inserindo)return;
+      if(!stream.paused&&stream.currentTime>tempoInicio+0.5){
+        ultimoAvancoStream=Date.now();return;
+      }
+      if(stream.currentTime>tempoInicio+0.05)ultimoAvanco=Date.now();
+      if(!stream.paused&&Date.now()-ultimoAvanco>3000&&reconexoes<2){
+        reconexoes++;ultimaReconexaoStream=Date.now();
+        stream.src=urlAlvo;
+        try{stream.load();await stream.play()}catch(e){}
+        tempoInicio=stream.currentTime;ultimoAvanco=Date.now();
+      }
+    }
+  }finally{if(seq===retomadaSeq)garantindoRetomada=false}
+}
+/* Fila da inserção: fade out do stream atual, toca as inserções na
+   ordem e volta com fade in no PRÓXIMO stream do rodízio, entrando sob
+   a cauda da última inserção (mixagem, sem buraco). */
+async function tocarFila(blocos){
+  if(inserindo||!tocando||!blocos.length)return;
+  inserindo=true;inserindoDesde=Date.now();retomadaSeq++;
+  const fadeMs=grade.fadeMs||1200;
+  const lista=streamsAtivos();
+  indiceStream=(indiceStream+1)%Math.max(1,lista.length);
+  const proximo=streamAtual();
+  const urlProximo=proximo?urlLimpa(proximo.url):'';
+  let algumaFalha=false;ultimoErroInsercao='';
+  let retomadaIniciada=false,promessaRetomada=null;
+  const retomarStream=()=>{
+    if(retomadaIniciada||!tocando||!urlProximo)return;
+    retomadaIniciada=true;try{stream.muted=false}catch(e){}
+    promessaRetomada=(async()=>{
+      stream.src=urlProximo;
+      try{stream.load()}catch(e){}
+      if(volumeOk)stream.volume=0;
+      try{await stream.play()}catch(e){}
+      if(volumeOk)fade(stream,grade.volume??1,fadeMs);
+    })();
+  };
+  const ultimoValido=blocos.map((b,i)=>i).filter(i=>urlLimpa(blocos[i].url)).pop();
+  const overlapSeg=ehIOS?2.2:4.5;
+  try{
+    if(volumeOk&&!ehIOS){
+      await fade(stream,0,fadeMs);
+      try{stream.pause()}catch(e){}
+    }else{
+      try{stream.pause()}catch(e){}
+    }
+    for(let i=0;i<blocos.length;i++){
+      if(!tocando)break;
+      const b=blocos[i],url=urlLimpa(b.url);
+      if(!url)continue;
+      status('Inserção: '+(b.nome||'')+' → depois: '+(proximo?proximo.nome:'')+' · '+VERSAO);
+      const ehUltimo=(i===ultimoValido);
+      const tocou=await tocarBloco(url,insercao,ehUltimo?retomarStream:null,overlapSeg);
+      if(!tocou)algumaFalha=true;
+    }
+  }catch(e){
+  }finally{
+    inserindo=false;
+    proximaInsercaoEm=Date.now()+(grade.intervaloMin||15)*60000;
+    if(tocando){
+      retomarStream();
+      if(promessaRetomada)await promessaRetomada;
+      if(urlProximo)await garantirRetomada(urlProximo);
+      if(tocando&&!inserindo){
+        statusAoVivo();
+        if(algumaFalha)status($('status').textContent+' · inserção falhou ('+ultimoErroInsercao+')');
+      }
+    }
+  }
+}
+let urlPreCarregada='';
+function preCarregar(url){
+  if(inserindo||!url||url===urlPreCarregada)return;
+  urlPreCarregada=url;insercao.src=url;
+  try{insercao.load()}catch(e){}
+}
+function conferir(){
+  if(!grade||!tocando)return;
+  if(inserindo){
+    if(Date.now()-inserindoDesde>240000){
+      if(cancelarBloco)cancelarBloco();
+      inserindo=false;fadeSeq++;
+      const s=streamAtual();
+      if(s&&stream.src!==urlLimpa(s.url))stream.src=urlLimpa(s.url);
+      if(stream.paused){const p=stream.play();if(p&&p.catch)p.catch(()=>{})}
+      if(volumeOk)stream.volume=grade.volume??1;
+      proximaInsercaoEm=Date.now()+(grade.intervaloMin||15)*60000;
+      statusAoVivo();
+    }
+    return;
+  }
+  if(!dentroJanela()){
+    if(!stream.paused)try{stream.pause()}catch(e){}
+    status('Fora da janela de funcionamento ('+grade.janela.inicio+'–'+grade.janela.fim+') · '+VERSAO);
+    proximaInsercaoEm=Date.now()+(grade.intervaloMin||15)*60000;
+    return;
+  }
+  if(stream.paused&&!conferir.religando){
+    conferir.religando=true;
+    const p=stream.play();
+    if(p&&p.catch)p.catch(()=>{}).finally(()=>{conferir.religando=false});
+    else conferir.religando=false;
+  }
+  if(stream.currentTime!==ultimoTempoStream){
+    ultimoTempoStream=stream.currentTime;ultimoAvancoStream=Date.now();
+  }else if(!garantindoRetomada&&!stream.paused&&
+      Date.now()-ultimoAvancoStream>4000&&Date.now()-ultimaReconexaoStream>8000){
+    ultimaReconexaoStream=Date.now();ultimoAvancoStream=Date.now();
+    const s=streamAtual();
+    if(s){stream.src=urlLimpa(s.url);try{stream.load()}catch(e){}
+      const p=stream.play();if(p&&p.catch)p.catch(()=>{});
+      if(volumeOk&&stream.volume===0)fade(stream,grade.volume??1,grade.fadeMs||1200);}
+  }
+  /* Aviso de hora única 🕐: uma vez no dia, na hora dele. */
+  const au=grade.avisoUnico;
+  if(au&&au.ativo&&au.url&&au.hora){
+    const d=new Date();
+    const chave=d.toDateString()+' '+au.hora;
+    const alvo=new Date(d);const[h,m]=au.hora.split(':').map(Number);
+    alvo.setHours(h,m,0,0);
+    const atraso=d-alvo;
+    if(atraso>=0&&atraso<=120000&&avisoUnicoDisparado!==chave){
+      avisoUnicoDisparado=chave;
+      tocarFila([{nome:'🕐 '+(au.nome||'Aviso de hora única'),url:au.url}]);
+      return;
+    }
+  }
+  /* Inserção por intervalo. */
+  const fila=(grade.insercoes||[]).filter(b=>b.ativo!==false&&b.url);
+  if(fila.length&&Date.now()>=proximaInsercaoEm){
+    tocarFila(fila);
+    return;
+  }
+  if(fila.length&&desbloqueioConcluido&&proximaInsercaoEm-Date.now()<=60000)
+    preCarregar(urlLimpa(fila[0].url));
+  statusAoVivo();
+}
+$('btn').onclick=()=>{
+  if(!grade){status('Carregando grade… toque de novo');carregarGrade();return}
+  if(tocando){
+    tocando=false;fadeSeq++;retomadaSeq++;if(cancelarBloco)cancelarBloco();
+    try{stream.pause();stream.muted=false}catch(e){}
+    insercao.pause();
+    $('btn').innerHTML=playSvg;status('Parado');return;
+  }
+  const s=streamAtual();
+  if(!s){status('Nenhum stream ativo na grade');return}
+  volumeOk=detectarVolume()&&!ehIOS;
+  desbloquearInsercao();
+  stream.src=urlLimpa(s.url);try{stream.muted=false}catch(e){}
+  try{stream.volume=dentroJanela()?(grade.volume??1):0}catch(e){}
+  const p=stream.play();
+  tocando=true;ultimoAvancoStream=Date.now();
+  proximaInsercaoEm=Date.now()+(grade.intervaloMin||15)*60000;
+  $('btn').innerHTML=stopSvg;statusAoVivo();
+  if(p&&p.catch)p.catch(e=>{
+    tocando=false;$('btn').innerHTML=playSvg;
+    status('Não foi possível tocar: '+e.message);
+  });
+  conferir();
+};
+carregarGrade().then(()=>{
+  setInterval(conferir,1000);
+  setInterval(carregarGrade,60000);
+  let ultimoTick=0;
+  stream.addEventListener('timeupdate',()=>{
+    const agora=Date.now();
+    if(agora-ultimoTick>=900){ultimoTick=agora;conferir()}
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferir()});
+});
+</script></body></html>
